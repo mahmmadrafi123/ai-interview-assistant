@@ -128,9 +128,6 @@ def main():
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-    # ================================
-    # MOCK INTERVIEW
-    # ================================
     elif menu == "🎤 Mock Interview":
         st.subheader("🎤 Mock Interview Session")
 
@@ -140,6 +137,7 @@ def main():
             st.session_state['mock_scores'] = []
             st.session_state['current_q'] = 0
             st.session_state['interview_active'] = False
+            st.session_state['tab_switched'] = False
 
         role = st.text_input("Role", value=st.session_state.get('target_role', 'Python Developer'))
         qtype = st.selectbox("Question Type", ["Technical", "HR"])
@@ -159,9 +157,25 @@ def main():
                     st.session_state['current_q'] = 0
                     st.session_state['interview_active'] = True
                     st.session_state['mock_qtype'] = qtype
+                    st.session_state['tab_switched'] = False
                     st.rerun()
                 except Exception as e:
                     st.error(f"Error: {e}")
+
+        # Check tab switch from query params
+        params = st.query_params
+        if params.get("tab_switched") == "true":
+            st.session_state['tab_switched'] = True
+            st.query_params.clear()
+
+        # Interview cancelled due to tab switch
+        if st.session_state.get('tab_switched') and st.session_state.get('interview_active'):
+            st.session_state['interview_active'] = False
+            st.session_state['mock_questions'] = []
+            st.session_state['current_q'] = 0
+            st.session_state['tab_switched'] = False
+            st.error("❌ Interview Cancelled! Tab switching detected!")
+            st.stop()
 
         if st.session_state.get('interview_active') and st.session_state['mock_questions']:
             current = st.session_state['current_q']
@@ -171,39 +185,55 @@ def main():
                 st.progress((current) / len(questions))
                 st.info(f"**Question {current+1}/{len(questions)}:** {questions[current]}")
 
-                # Tab switch detection
-                st.components.v1.html("""
+                # Timer + Tab switch — auto cancel and auto next
+                tab_switch_url = "?tab_switched=true"
+                st.components.v1.html(f"""
                     <script>
-                    document.addEventListener('visibilitychange', function() {
-                        if (document.hidden) {
-                            alert('⚠️ WARNING: Tab switching is not allowed during interview!');
-                        }
-                    });
+                    // Tab switch — redirect to cancel URL
+                    document.addEventListener('visibilitychange', function() {{
+                        if (document.hidden) {{
+                            // Tab switch detect chesindi — cancel cheyyi
+                            window.parent.location.href = window.parent.location.pathname + '{tab_switch_url}';
+                        }}
+                    }});
 
+                    // Timer — 90 seconds
                     let timeLeft = 90;
-                    let timerEl = document.getElementById('timer');
-                    let timerInterval = setInterval(function() {
+                    let timerInterval = setInterval(function() {{
                         timeLeft--;
-                        timerEl = document.getElementById('timer');
-                        if(timerEl) {
+                        let timerEl = document.getElementById('timer');
+                        if(timerEl) {{
                             timerEl.innerHTML = '⏱️ Time Remaining: ' + timeLeft + 's';
-                            if (timeLeft <= 10) {
+                            if (timeLeft <= 10) {{
                                 timerEl.style.color = 'red';
-                            } else if (timeLeft <= 30) {
+                                timerEl.style.fontSize = '26px';
+                            }} else if (timeLeft <= 30) {{
                                 timerEl.style.color = 'orange';
-                            }
-                            if (timeLeft <= 0) {
+                            }}
+                            if (timeLeft <= 0) {{
                                 clearInterval(timerInterval);
-                                timerEl.innerHTML = '⏰ Time Up! Submit your answer!';
+                                timerEl.innerHTML = '⏰ Time Up! Moving to next question...';
                                 timerEl.style.color = 'red';
-                            }
-                        }
-                    }, 1000);
+                                // Time up — next question ki vellu
+                                setTimeout(function() {{
+                                    window.parent.location.href = window.parent.location.pathname + '?time_up=true';
+                                }}, 2000);
+                            }}
+                        }}
+                    }}, 1000);
                     </script>
-                    <div id="timer" style="font-size: 22px; font-weight: bold; color: green; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                    <div id="timer" style="font-size:22px; font-weight:bold; color:green; padding:10px; background:#f0f2f6; border-radius:8px;">
                         ⏱️ Time Remaining: 90s
                     </div>
-                """, height=60)
+                """, height=70)
+
+                # Time up check
+                if params.get("time_up") == "true":
+                    st.query_params.clear()
+                    st.session_state['mock_answers'].append("No answer — Time Up!")
+                    st.session_state['mock_scores'].append(0)
+                    st.session_state['current_q'] += 1
+                    st.rerun()
 
                 answer = st.text_area("Your Answer", key=f"answer_{current}")
 
@@ -222,13 +252,6 @@ def main():
                                 st.rerun()
                             except Exception as e:
                                 st.error(f"Error: {e}")
-                # Cancel button — ikkada add cheyyi
-                if st.button("🚨 Cancel Interview"):
-                    st.session_state['interview_active'] = False
-                    st.session_state['mock_questions'] = []
-                    st.session_state['current_q'] = 0
-                    st.error("❌ Interview Cancelled!")
-                    st.rerun()        
             else:
                 st.success("🎉 Mock Interview Complete!")
                 st.session_state['interview_active'] = False
@@ -238,7 +261,6 @@ def main():
                     st.session_state['final_scores'] = st.session_state['mock_scores']
                     st.session_state['final_questions'] = st.session_state['mock_questions']
                     st.session_state['final_answers'] = st.session_state['mock_answers']
-
 
     # ================================
     # PERFORMANCE DASHBOARD
