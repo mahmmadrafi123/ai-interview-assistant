@@ -222,6 +222,13 @@ def main():
                                 st.rerun()
                             except Exception as e:
                                 st.error(f"Error: {e}")
+                # Cancel button — ikkada add cheyyi
+                if st.button("🚨 Cancel Interview"):
+                    st.session_state['interview_active'] = False
+                    st.session_state['mock_questions'] = []
+                    st.session_state['current_q'] = 0
+                    st.error("❌ Interview Cancelled!")
+                    st.rerun()        
             else:
                 st.success("🎉 Mock Interview Complete!")
                 st.session_state['interview_active'] = False
@@ -232,7 +239,7 @@ def main():
                     st.session_state['final_questions'] = st.session_state['mock_questions']
                     st.session_state['final_answers'] = st.session_state['mock_answers']
 
-                    
+
     # ================================
     # PERFORMANCE DASHBOARD
     # ================================
