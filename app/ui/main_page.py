@@ -170,10 +170,44 @@ def main():
             if current < len(questions):
                 st.progress((current) / len(questions))
                 st.info(f"**Question {current+1}/{len(questions)}:** {questions[current]}")
+
+                # Tab switch detection
+                st.components.v1.html("""
+                    <script>
+                    document.addEventListener('visibilitychange', function() {
+                        if (document.hidden) {
+                            alert('⚠️ WARNING: Tab switching is not allowed during interview!');
+                        }
+                    });
+
+                    let timeLeft = 90;
+                    let timerEl = document.getElementById('timer');
+                    let timerInterval = setInterval(function() {
+                        timeLeft--;
+                        timerEl = document.getElementById('timer');
+                        if(timerEl) {
+                            timerEl.innerHTML = '⏱️ Time Remaining: ' + timeLeft + 's';
+                            if (timeLeft <= 10) {
+                                timerEl.style.color = 'red';
+                            } else if (timeLeft <= 30) {
+                                timerEl.style.color = 'orange';
+                            }
+                            if (timeLeft <= 0) {
+                                clearInterval(timerInterval);
+                                timerEl.innerHTML = '⏰ Time Up! Submit your answer!';
+                                timerEl.style.color = 'red';
+                            }
+                        }
+                    }, 1000);
+                    </script>
+                    <div id="timer" style="font-size: 22px; font-weight: bold; color: green; padding: 10px; background: #f0f0f0; border-radius: 8px;">
+                        ⏱️ Time Remaining: 90s
+                    </div>
+                """, height=60)
+
                 answer = st.text_area("Your Answer", key=f"answer_{current}")
 
                 if st.button("Submit Answer"):
-                    # Empty answer check!
                     if not answer.strip():
                         st.warning("⚠️ Please type your answer before submitting!")
                     else:
@@ -198,6 +232,7 @@ def main():
                     st.session_state['final_questions'] = st.session_state['mock_questions']
                     st.session_state['final_answers'] = st.session_state['mock_answers']
 
+                    
     # ================================
     # PERFORMANCE DASHBOARD
     # ================================
