@@ -18,19 +18,31 @@ def main():
 
     # Existing user select cheyyi sidebar lo
     st.sidebar.markdown("---")
-    users = get_all_users()
-    if users:
-        user_options = ["Select Profile"] + [f"{u[0]}: {u[1]} - {u[2]}" for u in users]
-        selected_user = st.sidebar.selectbox("👤 Load Existing Profile", user_options)
-        if selected_user != "Select Profile":
-            uid = int(selected_user.split(":")[0])
-            for u in users:
-                if u[0] == uid:
-                    st.session_state['user_id'] = u[0]
-                    st.session_state['user_name'] = u[1]
-                    st.session_state['target_role'] = u[2]
-                    st.session_state['experience'] = u[3]
-                    st.session_state['skills'] = u[4]
+    
+    # Name based filter — only matching profiles show cheyyi
+    search_name = st.sidebar.text_input("🔍 Enter Your Name to Load Profile")
+    
+    if search_name:
+        users = get_all_users()
+        # Only matching name profiles show cheyyi
+        filtered_users = [u for u in users if search_name.lower() in u[1].lower()]
+        
+        if filtered_users:
+            user_options = ["Select Profile"] + [f"{u[0]}: {u[1]} - {u[2]}" for u in filtered_users]
+            selected_user = st.sidebar.selectbox("👤 Your Profiles", user_options)
+            
+            if selected_user != "Select Profile":
+                uid = int(selected_user.split(":")[0])
+                for u in filtered_users:
+                    if u[0] == uid:
+                        st.session_state['user_id'] = u[0]
+                        st.session_state['user_name'] = u[1]
+                        st.session_state['target_role'] = u[2]
+                        st.session_state['experience'] = u[3]
+                        st.session_state['skills'] = u[4]
+                        st.sidebar.success(f"✅ Loaded: {u[1]}")
+        else:
+            st.sidebar.info("No profile found! Create one below.")
 
     menu = st.sidebar.selectbox("Select Feature", [
         "👤 User Profile",
@@ -80,13 +92,16 @@ def main():
         skills = st.text_input("Skills", value=st.session_state.get('skills', 'Python, SQL'))
 
         if st.button("Generate Questions"):
-            with st.spinner("Generating questions..."):
+            with st.spinner("Generating real interview questions..."):
                 try:
                     raw = generate_technical_questions(role, experience, skills)
                     clean = raw.replace("```json", "").replace("```", "").strip()
                     result = json.loads(clean)
                     for i, q in enumerate(result['questions'], 1):
                         st.write(f"**Q{i}:** {q['question']}")
+                        st.badge(q['difficulty'])
+                        with st.expander("💡 View Answer"):
+                            st.write(q['answer'])
                         st.divider()
                 except Exception as e:
                     st.error(f"Error: {e}")
@@ -104,6 +119,8 @@ def main():
                     result = json.loads(clean)
                     for i, q in enumerate(result['questions'], 1):
                         st.write(f"**Q{i}:** {q['question']}")
+                        with st.expander("💡 View Answer"):
+                            st.write(q['answer'])
                         st.divider()
                 except Exception as e:
                     st.error(f"Error: {e}")
@@ -124,41 +141,9 @@ def main():
                     result = json.loads(clean)
                     for i, q in enumerate(result['questions'], 1):
                         st.write(f"**Q{i}:** {q['question']}")
+                        with st.expander("💡 View Answer"):
+                            st.write(q['answer'])
                         st.divider()
-                except Exception as e:
-                    st.error(f"Error: {e}")
-
-    elif menu == "🎤 Mock Interview":
-        st.subheader("🎤 Mock Interview Session")
-
-        if 'mock_questions' not in st.session_state:
-            st.session_state['mock_questions'] = []
-            st.session_state['mock_answers'] = []
-            st.session_state['mock_scores'] = []
-            st.session_state['current_q'] = 0
-            st.session_state['interview_active'] = False
-            st.session_state['tab_switched'] = False
-
-        role = st.text_input("Role", value=st.session_state.get('target_role', 'Python Developer'))
-        qtype = st.selectbox("Question Type", ["Technical", "HR"])
-
-        if st.button("Start New Interview"):
-            with st.spinner("Preparing questions..."):
-                try:
-                    if qtype == "Technical":
-                        raw = generate_technical_questions(role, "0-2 Years", role)
-                    else:
-                        raw = generate_hr_questions()
-                    clean = raw.replace("```json", "").replace("```", "").strip()
-                    result = json.loads(clean)
-                    st.session_state['mock_questions'] = [q['question'] for q in result['questions']]
-                    st.session_state['mock_answers'] = []
-                    st.session_state['mock_scores'] = []
-                    st.session_state['current_q'] = 0
-                    st.session_state['interview_active'] = True
-                    st.session_state['mock_qtype'] = qtype
-                    st.session_state['tab_switched'] = False
-                    st.rerun()
                 except Exception as e:
                     st.error(f"Error: {e}")
 
@@ -187,46 +172,37 @@ def main():
 
                 # Timer + Tab switch — auto cancel and auto next
                 tab_switch_url = "?tab_switched=true"
+                # Per question timer — 90 seconds each
+                question_key = f"timer_{current}"
                 st.components.v1.html(f"""
                     <script>
-                    // Tab switch — redirect to cancel URL
-                    document.addEventListener('visibilitychange', function() {{
-                        if (document.hidden) {{
-                            // Tab switch detect chesindi — cancel cheyyi
-                            window.parent.location.href = window.parent.location.pathname + '{tab_switch_url}';
-                        }}
-                    }});
-
-                    // Timer — 90 seconds
                     let timeLeft = 90;
                     let timerInterval = setInterval(function() {{
                         timeLeft--;
                         let timerEl = document.getElementById('timer');
                         if(timerEl) {{
-                            timerEl.innerHTML = '⏱️ Time Remaining: ' + timeLeft + 's';
+                            let mins = Math.floor(timeLeft / 60);
+                            let secs = timeLeft % 60;
+                            timerEl.innerHTML = '⏱️ ' + mins + ':' + (secs < 10 ? '0' : '') + secs;
                             if (timeLeft <= 10) {{
                                 timerEl.style.color = 'red';
-                                timerEl.style.fontSize = '26px';
+                                timerEl.style.fontSize = '28px';
                             }} else if (timeLeft <= 30) {{
                                 timerEl.style.color = 'orange';
                             }}
                             if (timeLeft <= 0) {{
                                 clearInterval(timerInterval);
-                                timerEl.innerHTML = '⏰ Time Up! Moving to next question...';
+                                timerEl.innerHTML = '⏰ Time Up!';
                                 timerEl.style.color = 'red';
-                                // Time up — next question ki vellu
-                                setTimeout(function() {{
-                                    window.parent.location.href = window.parent.location.pathname + '?time_up=true';
-                                }}, 2000);
                             }}
                         }}
                     }}, 1000);
                     </script>
-                    <div id="timer" style="font-size:22px; font-weight:bold; color:green; padding:10px; background:#f0f2f6; border-radius:8px;">
-                        ⏱️ Time Remaining: 90s
+                    <div style="display:flex; align-items:center; gap:10px; background:#f0f2f6; padding:10px; border-radius:8px;">
+                        <span style="font-size:16px;">Question {current+1} Timer:</span>
+                        <div id="timer" style="font-size:24px; font-weight:bold; color:green;">⏱️ 1:30</div>
                     </div>
-                """, height=70)
-
+                """, height=60, key=question_key)
                 # Time up check
                 if params.get("time_up") == "true":
                     st.query_params.clear()

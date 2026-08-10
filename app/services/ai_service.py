@@ -13,64 +13,79 @@ def get_ai_response(prompt):
     return chat_completion.choices[0].message.content
 
 def generate_technical_questions(role, experience, skills):
-    """Technical questions generate chestundi"""
+    import random
+    seed = random.randint(1, 9999)
     prompt = f"""
-    Generate 5 technical interview questions for:
+    Generate 5 REAL industry-level technical interview questions for:
     Role: {role}
     Experience: {experience}
     Skills: {skills}
+    Seed: {seed}
+    
+    Questions must be:
+    - Asked in real companies like Google, Amazon, TCS, Infosys
+    - Practical and scenario based
+    - Not too simple or silly
+    - Different every time
     
     Return ONLY valid JSON, no extra text:
     {{
         "questions": [
-            {{"question": "question here", "difficulty": "easy/medium/hard"}},
-            {{"question": "question here", "difficulty": "easy/medium/hard"}},
-            {{"question": "question here", "difficulty": "easy/medium/hard"}},
-            {{"question": "question here", "difficulty": "easy/medium/hard"}},
-            {{"question": "question here", "difficulty": "easy/medium/hard"}}
+            {{"question": "real question here", "difficulty": "easy/medium/hard", "answer": "detailed answer here"}},
+            {{"question": "real question here", "difficulty": "easy/medium/hard", "answer": "detailed answer here"}},
+            {{"question": "real question here", "difficulty": "easy/medium/hard", "answer": "detailed answer here"}},
+            {{"question": "real question here", "difficulty": "easy/medium/hard", "answer": "detailed answer here"}},
+            {{"question": "real question here", "difficulty": "easy/medium/hard", "answer": "detailed answer here"}}
         ]
     }}
     """
     return get_ai_response(prompt)
 
 def generate_hr_questions():
-    """HR questions generate chestundi"""
     import random
-    seed = random.randint(1, 1000)
+    seed = random.randint(1, 9999)
     prompt = f"""
-    Generate 5 unique and different HR interview questions. (seed: {seed})
-    Make sure questions are varied and not repetitive.
-    Include questions about: teamwork, leadership, challenges, goals, strengths, weaknesses, conflict, motivation etc.
+    Generate 5 REAL HR interview questions asked in companies. (seed: {seed})
+    
+    Questions must be:
+    - Real HR questions asked in MNC companies
+    - Varied topics: leadership, teamwork, conflict, goals, strengths
+    - Different every time
     
     Return ONLY valid JSON, no extra text:
     {{
         "questions": [
-            {{"question": "question here"}},
-            {{"question": "question here"}},
-            {{"question": "question here"}},
-            {{"question": "question here"}},
-            {{"question": "question here"}}
+            {{"question": "real HR question here", "answer": "ideal answer here"}},
+            {{"question": "real HR question here", "answer": "ideal answer here"}},
+            {{"question": "real HR question here", "answer": "ideal answer here"}},
+            {{"question": "real HR question here", "answer": "ideal answer here"}},
+            {{"question": "real HR question here", "answer": "ideal answer here"}}
         ]
     }}
     """
     return get_ai_response(prompt)
 
 def generate_coding_questions(role, difficulty):
-    """Coding questions generate chestundi"""
+    import random
+    seed = random.randint(1, 9999)
     prompt = f"""
-    Generate 3 {difficulty} coding questions for {role} developer.
+    Generate 3 REAL {difficulty} coding questions for {role}. (seed: {seed})
+    
+    Questions must be:
+    - Asked in real technical interviews
+    - Different every time
+    - Practical coding problems
     
     Return ONLY valid JSON, no extra text:
     {{
         "questions": [
-            {{"question": "question here", "difficulty": "{difficulty}"}},
-            {{"question": "question here", "difficulty": "{difficulty}"}},
-            {{"question": "question here", "difficulty": "{difficulty}"}}
+            {{"question": "coding question here", "difficulty": "{difficulty}", "answer": "solution with explanation here"}},
+            {{"question": "coding question here", "difficulty": "{difficulty}", "answer": "solution with explanation here"}},
+            {{"question": "coding question here", "difficulty": "{difficulty}", "answer": "solution with explanation here"}}
         ]
     }}
     """
     return get_ai_response(prompt)
-
 def evaluate_answer(question, answer, question_type):
     """Answer evaluate chestundi"""
     prompt = f"""
