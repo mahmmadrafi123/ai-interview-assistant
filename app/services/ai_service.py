@@ -8,7 +8,7 @@ def get_ai_response(prompt):
     """Groq API call chestundi"""
     chat_completion = client.chat.completions.create(
         messages=[{"role": "user", "content": prompt}],
-        model="llama-3.3-70b-versatile",
+        model="llama3-70b-8192",
     )
     return chat_completion.choices[0].message.content
 
@@ -86,6 +86,7 @@ def generate_coding_questions(role, difficulty):
     }}
     """
     return get_ai_response(prompt)
+    
 def evaluate_answer(question, answer, question_type):
     """Answer evaluate chestundi"""
     prompt = f"""
