@@ -16,21 +16,15 @@ def main():
     st.title("🎯 AI Interview Preparation Assistant")
     st.markdown("Prepare for your dream job with AI-powered mock interviews!")
 
-    # Existing user select cheyyi sidebar lo
     st.sidebar.markdown("---")
-    
-    # Name based filter — only matching profiles show cheyyi
     search_name = st.sidebar.text_input("🔍 Enter Your Name to Load Profile")
-    
+
     if search_name:
         users = get_all_users()
-        # Only matching name profiles show cheyyi
         filtered_users = [u for u in users if search_name.lower() in u[1].lower()]
-        
         if filtered_users:
             user_options = ["Select Profile"] + [f"{u[0]}: {u[1]} - {u[2]}" for u in filtered_users]
             selected_user = st.sidebar.selectbox("👤 Your Profiles", user_options)
-            
             if selected_user != "Select Profile":
                 uid = int(selected_user.split(":")[0])
                 for u in filtered_users:
@@ -44,6 +38,7 @@ def main():
         else:
             st.sidebar.info("No profile found! Create one below.")
 
+    st.sidebar.markdown("---")
     menu = st.sidebar.selectbox("Select Feature", [
         "👤 User Profile",
         "💻 Technical Questions",
@@ -147,13 +142,48 @@ def main():
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-        # Check tab switch from query params
+    # ================================
+    # MOCK INTERVIEW
+    # ================================
+    elif menu == "🎤 Mock Interview":
+        st.subheader("🎤 Mock Interview Session")
+
+        if 'mock_questions' not in st.session_state:
+            st.session_state['mock_questions'] = []
+            st.session_state['mock_answers'] = []
+            st.session_state['mock_scores'] = []
+            st.session_state['current_q'] = 0
+            st.session_state['interview_active'] = False
+            st.session_state['tab_switched'] = False
+
+        role = st.text_input("Role", value=st.session_state.get('target_role', 'Python Developer'))
+        qtype = st.selectbox("Question Type", ["Technical", "HR"])
+
+        if st.button("Start New Interview"):
+            with st.spinner("Preparing questions..."):
+                try:
+                    if qtype == "Technical":
+                        raw = generate_technical_questions(role, "0-2 Years", role)
+                    else:
+                        raw = generate_hr_questions()
+                    clean = raw.replace("```json", "").replace("```", "").strip()
+                    result = json.loads(clean)
+                    st.session_state['mock_questions'] = [q['question'] for q in result['questions']]
+                    st.session_state['mock_answers'] = []
+                    st.session_state['mock_scores'] = []
+                    st.session_state['current_q'] = 0
+                    st.session_state['interview_active'] = True
+                    st.session_state['mock_qtype'] = qtype
+                    st.session_state['tab_switched'] = False
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Error: {e}")
+
         params = st.query_params
         if params.get("tab_switched") == "true":
             st.session_state['tab_switched'] = True
             st.query_params.clear()
 
-        # Interview cancelled due to tab switch
         if st.session_state.get('tab_switched') and st.session_state.get('interview_active'):
             st.session_state['interview_active'] = False
             st.session_state['mock_questions'] = []
@@ -170,12 +200,14 @@ def main():
                 st.progress((current) / len(questions))
                 st.info(f"**Question {current+1}/{len(questions)}:** {questions[current]}")
 
-                # Timer + Tab switch — auto cancel and auto next
-                tab_switch_url = "?tab_switched=true"
-                # Per question timer — 90 seconds each
                 question_key = f"timer_{current}"
                 st.components.v1.html(f"""
                     <script>
+                    document.addEventListener('visibilitychange', function() {{
+                        if (document.hidden) {{
+                            window.parent.location.href = window.parent.location.pathname + '?tab_switched=true';
+                        }}
+                    }});
                     let timeLeft = 90;
                     let timerInterval = setInterval(function() {{
                         timeLeft--;
@@ -203,7 +235,7 @@ def main():
                         <div id="timer" style="font-size:24px; font-weight:bold; color:green;">⏱️ 1:30</div>
                     </div>
                 """, height=60, key=question_key)
-                # Time up check
+
                 if params.get("time_up") == "true":
                     st.query_params.clear()
                     st.session_state['mock_answers'].append("No answer — Time Up!")
