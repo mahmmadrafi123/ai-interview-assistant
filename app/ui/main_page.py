@@ -1,5 +1,6 @@
 import streamlit as st
 import json
+import re
 from app.database.db_setup import create_tables
 from app.repositories.interview_repository import (
     save_user, get_all_users, save_session,
@@ -167,6 +168,7 @@ def main():
                     else:
                         raw = generate_hr_questions()
                     clean = raw.replace("```json", "").replace("```", "").strip()
+                    clean = re.sub(r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})', r'\\\\', clean)
                     result = json.loads(clean)
                     st.session_state['mock_questions'] = [q['question'] for q in result['questions']]
                     st.session_state['mock_answers'] = []
