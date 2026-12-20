@@ -234,7 +234,7 @@ def main():
                         <span style="font-size:16px;">Question {current+1} Timer:</span>
                         <div id="timer" style="font-size:24px; font-weight:bold; color:green;">⏱️ 1:30</div>
                     </div>
-                """, height=60, key=question_key)
+                """, height=60)
 
                 if params.get("time_up") == "true":
                     st.query_params.clear()
