@@ -14,7 +14,7 @@ An AI-powered Interview Preparation Assistant built with Python and Streamlit.
 - 📈 Progress Tracking
 
 ## 🛠️ Tech Stack
-- Python, Streamlit, SQLite, Groq API (LLaMA 3.3)
+- Python, Streamlit, SQLite, Groq API (openai/gpt-oss-120b)
 
 ## ⚙️ Installation
 1. Clone repo: `git clone https://github.com/mahmmadrafi123/ai-interview-assistant.git`
