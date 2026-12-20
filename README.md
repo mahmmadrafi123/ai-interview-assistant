@@ -1,5 +1,7 @@
 # 🎯 AI Interview Preparation Assistant
 
+🚀 **Live Demo:**(https://ai-interview-assistant-rafi.streamlit.app/)
+
 An AI-powered Interview Preparation Assistant built with Python and Streamlit.
 
 ## 🚀 Features
