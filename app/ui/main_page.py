@@ -203,12 +203,25 @@ def main():
                 question_key = f"timer_{current}"
                 st.components.v1.html(f"""
                     <script>
-                    window.parent.document.addEventListener('visibilitychange', function() {{
-    if (window.parent.document.hidden) {{
-        window.parent.location.href =
-            window.parent.location.pathname + '?tab_switched=true';
-    }}
-}});
+                    const parentWindow = window.parent;
+                    let tabSwitchHandled = false;
+
+                    function handleTabSwitch() {{
+                        if (tabSwitchHandled) return;
+
+                        if (parentWindow.document.hidden) {{
+                            tabSwitchHandled = true;
+                            const url = new URL(parentWindow.location.href);
+                            url.searchParams.set("tab_switched", "true");
+                            parentWindow.location.href = url.toString();
+                        }}
+                    }}
+
+                    parentWindow.document.addEventListener(
+                        "visibilitychange",
+                        handleTabSwitch
+                    );
+
                     let timeLeft = 90;
                     let timerInterval = setInterval(function() {{
                         timeLeft--;
