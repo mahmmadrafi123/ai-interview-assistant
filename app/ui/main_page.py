@@ -203,11 +203,12 @@ def main():
                 question_key = f"timer_{current}"
                 st.components.v1.html(f"""
                     <script>
-                    document.addEventListener('visibilitychange', function() {{
-                        if (document.hidden) {{
-                            window.parent.location.href = window.parent.location.pathname + '?tab_switched=true';
-                        }}
-                    }});
+                    window.parent.document.addEventListener('visibilitychange', function() {{
+    if (window.parent.document.hidden) {{
+        window.parent.location.href =
+            window.parent.location.pathname + '?tab_switched=true';
+    }}
+}});
                     let timeLeft = 90;
                     let timerInterval = setInterval(function() {{
                         timeLeft--;
