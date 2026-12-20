@@ -8,7 +8,7 @@ def get_ai_response(prompt):
     """Groq API call chestundi"""
     chat_completion = client.chat.completions.create(
         messages=[{"role": "user", "content": prompt}],
-        model="llama3-70b-8192",
+        model="openai/gpt-oss-120b",
     )
     return chat_completion.choices[0].message.content
 
