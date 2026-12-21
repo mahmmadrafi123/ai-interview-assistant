@@ -1,3 +1,4 @@
+
 import streamlit as st
 import json
 import re
@@ -183,7 +184,7 @@ def main():
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-                  params = st.query_params
+        params = st.query_params
 
         if st.session_state.get('interview_active') and st.session_state['mock_questions']:
             tab_event = tab_monitor(
@@ -196,7 +197,7 @@ def main():
                 st.session_state['current_q'] = 0
                 st.error("❌ Interview Cancelled! Tab switching detected!")
                 st.stop()
-                
+
         if st.session_state.get('interview_active') and st.session_state['mock_questions']:
             current = st.session_state['current_q']
             questions = st.session_state['mock_questions']
