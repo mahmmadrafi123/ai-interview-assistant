@@ -9,9 +9,15 @@ def get_ai_response(prompt):
     chat_completion = client.chat.completions.create(
         messages=[{"role": "user", "content": prompt}],
         model="openai/gpt-oss-120b",
+        response_format={"type": "json_object"},
+        max_completion_tokens=8192
     )
-    return chat_completion.choices[0].message.content
 
+    if chat_completion.choices[0].finish_reason == "length":
+        raise ValueError("AI response incomplete. Please try again.")
+
+    return chat_completion.choices[0].message.content
+    
 def generate_technical_questions(role, experience, skills):
     import random
     seed = random.randint(1, 9999)
