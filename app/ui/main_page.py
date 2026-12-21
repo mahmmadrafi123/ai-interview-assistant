@@ -216,6 +216,10 @@ def main():
         qtype = st.selectbox("Question Type", ["Technical", "HR"])
 
         if st.button("Start New Interview"):
+            if not st.session_state.get('user_id'):
+                st.warning("Please create or load your profile first!")
+                st.stop()
+
             with st.spinner("Preparing questions..."):
                 try:
                     if qtype == "Technical":
@@ -243,11 +247,17 @@ def main():
                     st.session_state['mock_feedback'] = []
                     st.session_state['current_q'] = 0
                     st.session_state['interview_active'] = True
+                    st.session_state['interview_user_id'] = (
+                        st.session_state['user_id']
+                    )
                     st.session_state['interview_id'] = (
                         st.session_state.get('interview_id', 0) + 1
                     )
                     st.session_state['mock_qtype'] = qtype
                     st.session_state['tab_switched'] = False
+                    st.session_state['final_scores'] = []
+                    st.session_state['final_questions'] = []
+                    st.session_state['final_answers'] = []
                     st.rerun()
 
                 except Exception as e:
@@ -409,6 +419,34 @@ def main():
                         st.session_state['mock_answers']
                     )
 
+                    # Save completed interview to database
+                    try:
+                        session_id = save_session(
+                            st.session_state['interview_user_id'],
+                            st.session_state['mock_qtype'],
+                            avg
+                        )
+
+                        for i, question in enumerate(
+                            st.session_state['mock_questions']
+                        ):
+                            question_id = save_question(
+                                session_id,
+                                question,
+                                st.session_state['mock_qtype']
+                            )
+                            save_answer(
+                                question_id,
+                                st.session_state['mock_answers'][i],
+                                st.session_state['mock_scores'][i],
+                                st.session_state['mock_feedback'][i]
+                            )
+
+                        st.success("✅ Interview saved to Progress Tracking!")
+
+                    except Exception as e:
+                        st.error(f"Database save error: {e}")
+
         # ================================
         # INTERVIEW RESULT
         # ================================
@@ -486,10 +524,38 @@ def main():
     # ================================
     elif menu == "📈 Progress Tracking":
         st.subheader("📈 Progress Tracking")
-        users = get_all_users()
 
-        if users:
-            for user in users:
-                st.write(f"👤 **{user[1]}** — {user[2]} — {user[3]}")
+        user_id = st.session_state.get('user_id')
+
+        if not user_id:
+            st.info("Load your profile from the sidebar first.")
         else:
-            st.info("No profiles yet! Create a profile first.")
+            st.write(
+                f"👤 **{st.session_state.get('user_name', '')}**"
+            )
+
+            sessions = get_user_sessions(user_id)
+
+            if not sessions:
+                st.info("No interview history yet. Complete a Mock Interview first.")
+            else:
+                for session in sessions:
+                    session_id = session[0]
+                    session_type = session[2]
+                    total_score = session[3]
+                    created_at = session[4]
+
+                    with st.expander(
+                        f"{session_type} Interview — {created_at}"
+                    ):
+                        if total_score is not None:
+                            st.metric("Average Score", f"{total_score:.1f}/10")
+
+                        details = get_session_details(session_id)
+
+                        for i, row in enumerate(details, 1):
+                            st.write(f"**Q{i}:** {row[0]}")
+                            st.write("Your Answer:", row[2])
+                            st.write("Score:", row[3])
+                            st.write("Feedback:", row[4])
+                            st.divider()
