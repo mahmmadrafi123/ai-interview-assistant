@@ -1,4 +1,3 @@
-
 import streamlit as st
 import json
 import re
@@ -13,9 +12,14 @@ from app.services.ai_service import (
     generate_coding_questions, evaluate_answer, generate_performance_analysis
 )
 
+
 def main():
     create_tables()
-    st.set_page_config(page_title="AI Interview Assistant", page_icon="🎯", layout="wide")
+    st.set_page_config(
+        page_title="AI Interview Assistant",
+        page_icon="🎯",
+        layout="wide"
+    )
     st.title("🎯 AI Interview Preparation Assistant")
     st.markdown("Prepare for your dream job with AI-powered mock interviews!")
 
@@ -24,12 +28,21 @@ def main():
 
     if search_name:
         users = get_all_users()
-        filtered_users = [u for u in users if search_name.lower() in u[1].lower()]
+        filtered_users = [
+            u for u in users if search_name.lower() in u[1].lower()
+        ]
+
         if filtered_users:
-            user_options = ["Select Profile"] + [f"{u[0]}: {u[1]} - {u[2]}" for u in filtered_users]
-            selected_user = st.sidebar.selectbox("👤 Your Profiles", user_options)
+            user_options = ["Select Profile"] + [
+                f"{u[0]}: {u[1]} - {u[2]}" for u in filtered_users
+            ]
+            selected_user = st.sidebar.selectbox(
+                "👤 Your Profiles", user_options
+            )
+
             if selected_user != "Select Profile":
                 uid = int(selected_user.split(":")[0])
+
                 for u in filtered_users:
                     if u[0] == uid:
                         st.session_state['user_id'] = u[0]
@@ -58,19 +71,26 @@ def main():
     if menu == "👤 User Profile":
         st.subheader("👤 Create Your Profile")
         name = st.text_input("Your Name")
+
         target_role = st.selectbox("Target Role", [
             "Python Developer", "Java Developer", "Android Developer",
             "Web Developer", "Data Analyst", "DevOps Engineer"
         ])
+
         experience = st.selectbox("Experience Level", [
             "0-2 Years (Fresher)", "2-5 Years (Mid)", "5+ Years (Senior)"
         ])
-        skills = st.text_input("Your Skills (comma separated)", "Python, SQL, Django")
+
+        skills = st.text_input(
+            "Your Skills (comma separated)", "Python, SQL, Django"
+        )
 
         if st.button("Save Profile"):
             if name and skills:
                 skills_list = [s.strip() for s in skills.split(",")]
-                user_id = save_user(name, target_role, experience, skills_list)
+                user_id = save_user(
+                    name, target_role, experience, skills_list
+                )
                 st.success(f"✅ Profile saved! Your ID: {user_id}")
                 st.session_state['user_id'] = user_id
                 st.session_state['user_name'] = name
@@ -85,22 +105,38 @@ def main():
     # ================================
     elif menu == "💻 Technical Questions":
         st.subheader("💻 Technical Question Generator")
-        role = st.text_input("Target Role", value=st.session_state.get('target_role', 'Python Developer'))
-        experience = st.text_input("Experience", value=st.session_state.get('experience', '0-2 Years'))
-        skills = st.text_input("Skills", value=st.session_state.get('skills', 'Python, SQL'))
+
+        role = st.text_input(
+            "Target Role",
+            value=st.session_state.get('target_role', 'Python Developer')
+        )
+        experience = st.text_input(
+            "Experience",
+            value=st.session_state.get('experience', '0-2 Years')
+        )
+        skills = st.text_input(
+            "Skills",
+            value=st.session_state.get('skills', 'Python, SQL')
+        )
 
         if st.button("Generate Questions"):
             with st.spinner("Generating real interview questions..."):
                 try:
-                    raw = generate_technical_questions(role, experience, skills)
-                    clean = raw.replace("```json", "").replace("```", "").strip()
+                    raw = generate_technical_questions(
+                        role, experience, skills
+                    )
+                    clean = raw.replace("```json", "").replace(
+                        "```", ""
+                    ).strip()
                     result = json.loads(clean)
+
                     for i, q in enumerate(result['questions'], 1):
                         st.write(f"**Q{i}:** {q['question']}")
                         st.badge(q['difficulty'])
                         with st.expander("💡 View Answer"):
                             st.write(q['answer'])
                         st.divider()
+
                 except Exception as e:
                     st.error(f"Error: {e}")
 
@@ -109,17 +145,22 @@ def main():
     # ================================
     elif menu == "🤝 HR Questions":
         st.subheader("🤝 HR Question Generator")
+
         if st.button("Generate HR Questions"):
             with st.spinner("Generating HR questions..."):
                 try:
                     raw = generate_hr_questions()
-                    clean = raw.replace("```json", "").replace("```", "").strip()
+                    clean = raw.replace("```json", "").replace(
+                        "```", ""
+                    ).strip()
                     result = json.loads(clean)
+
                     for i, q in enumerate(result['questions'], 1):
                         st.write(f"**Q{i}:** {q['question']}")
                         with st.expander("💡 View Answer"):
                             st.write(q['answer'])
                         st.divider()
+
                 except Exception as e:
                     st.error(f"Error: {e}")
 
@@ -128,20 +169,28 @@ def main():
     # ================================
     elif menu == "👨‍💻 Coding Questions":
         st.subheader("👨‍💻 Coding Question Generator")
-        role = st.text_input("Role", value=st.session_state.get('target_role', 'Python Developer'))
+
+        role = st.text_input(
+            "Role",
+            value=st.session_state.get('target_role', 'Python Developer')
+        )
         difficulty = st.selectbox("Difficulty", ["easy", "medium", "hard"])
 
         if st.button("Generate Coding Questions"):
             with st.spinner("Generating..."):
                 try:
                     raw = generate_coding_questions(role, difficulty)
-                    clean = raw.replace("```json", "").replace("```", "").strip()
+                    clean = raw.replace("```json", "").replace(
+                        "```", ""
+                    ).strip()
                     result = json.loads(clean)
+
                     for i, q in enumerate(result['questions'], 1):
                         st.write(f"**Q{i}:** {q['question']}")
                         with st.expander("💡 View Answer"):
                             st.write(q['answer'])
                         st.divider()
+
                 except Exception as e:
                     st.error(f"Error: {e}")
 
@@ -155,38 +204,61 @@ def main():
             st.session_state['mock_questions'] = []
             st.session_state['mock_answers'] = []
             st.session_state['mock_scores'] = []
+            st.session_state['mock_feedback'] = []
             st.session_state['current_q'] = 0
             st.session_state['interview_active'] = False
             st.session_state['tab_switched'] = False
 
-        role = st.text_input("Role", value=st.session_state.get('target_role', 'Python Developer'))
+        role = st.text_input(
+            "Role",
+            value=st.session_state.get('target_role', 'Python Developer')
+        )
         qtype = st.selectbox("Question Type", ["Technical", "HR"])
 
         if st.button("Start New Interview"):
             with st.spinner("Preparing questions..."):
                 try:
                     if qtype == "Technical":
-                        raw = generate_technical_questions(role, "0-2 Years", role)
+                        raw = generate_technical_questions(
+                            role, "0-2 Years", role
+                        )
                     else:
                         raw = generate_hr_questions()
-                    clean = raw.replace("```json", "").replace("```", "").strip()
-                    clean = re.sub(r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})', r'\\\\', clean)
+
+                    clean = raw.replace("```json", "").replace(
+                        "```", ""
+                    ).strip()
+                    clean = re.sub(
+                        r'\\(?!["\\/bfnrt]|u[0-9a-fA-F]{4})',
+                        r'\\\\',
+                        clean
+                    )
                     result = json.loads(clean)
-                    st.session_state['mock_questions'] = [q['question'] for q in result['questions']]
+
+                    st.session_state['mock_questions'] = [
+                        q['question'] for q in result['questions']
+                    ]
                     st.session_state['mock_answers'] = []
                     st.session_state['mock_scores'] = []
+                    st.session_state['mock_feedback'] = []
                     st.session_state['current_q'] = 0
                     st.session_state['interview_active'] = True
-                    st.session_state['interview_id'] = st.session_state.get('interview_id', 0) + 1
+                    st.session_state['interview_id'] = (
+                        st.session_state.get('interview_id', 0) + 1
+                    )
                     st.session_state['mock_qtype'] = qtype
                     st.session_state['tab_switched'] = False
                     st.rerun()
+
                 except Exception as e:
                     st.error(f"Error: {e}")
 
         params = st.query_params
 
-        if st.session_state.get('interview_active') and st.session_state['mock_questions']:
+        if (
+            st.session_state.get('interview_active')
+            and st.session_state['mock_questions']
+        ):
             tab_event = tab_monitor(
                 key=f"tab_monitor_{st.session_state.get('interview_id', 0)}"
             )
@@ -198,15 +270,22 @@ def main():
                 st.error("❌ Interview Cancelled! Tab switching detected!")
                 st.stop()
 
-        if st.session_state.get('interview_active') and st.session_state['mock_questions']:
+        if (
+            st.session_state.get('interview_active')
+            and st.session_state['mock_questions']
+        ):
             current = st.session_state['current_q']
             questions = st.session_state['mock_questions']
 
             if current < len(questions):
-                st.progress((current) / len(questions))
-                st.info(f"**Question {current+1}/{len(questions)}:** {questions[current]}")
+                st.progress(current / len(questions))
+                st.info(
+                    f"**Question {current+1}/{len(questions)}:** "
+                    f"{questions[current]}"
+                )
 
                 question_key = f"timer_{current}"
+
                 st.components.v1.html(f"""
                     <script>
                     const parentWindow = window.parent;
@@ -235,7 +314,8 @@ def main():
                         if(timerEl) {{
                             let mins = Math.floor(timeLeft / 60);
                             let secs = timeLeft % 60;
-                            timerEl.innerHTML = '⏱️ ' + mins + ':' + (secs < 10 ? '0' : '') + secs;
+                            timerEl.innerHTML = '⏱️ ' + mins + ':' +
+                                (secs < 10 ? '0' : '') + secs;
                             if (timeLeft <= 10) {{
                                 timerEl.style.color = 'red';
                                 timerEl.style.fontSize = '28px';
@@ -250,20 +330,33 @@ def main():
                         }}
                     }}, 1000);
                     </script>
-                    <div style="display:flex; align-items:center; gap:10px; background:#f0f2f6; padding:10px; border-radius:8px;">
-                        <span style="font-size:16px;">Question {current+1} Timer:</span>
-                        <div id="timer" style="font-size:24px; font-weight:bold; color:green;">⏱️ 1:30</div>
+
+                    <div style="display:flex; align-items:center;
+                    gap:10px; background:#f0f2f6; padding:10px;
+                    border-radius:8px;">
+                        <span style="font-size:16px;">
+                            Question {current+1} Timer:
+                        </span>
+                        <div id="timer" style="font-size:24px;
+                        font-weight:bold; color:green;">⏱️ 1:30</div>
                     </div>
                 """, height=60)
 
                 if params.get("time_up") == "true":
                     st.query_params.clear()
-                    st.session_state['mock_answers'].append("No answer — Time Up!")
+                    st.session_state['mock_answers'].append(
+                        "No answer — Time Up!"
+                    )
                     st.session_state['mock_scores'].append(0)
+                    st.session_state['mock_feedback'].append(
+                        "Time Up! No answer submitted."
+                    )
                     st.session_state['current_q'] += 1
                     st.rerun()
 
-                answer = st.text_area("Your Answer", key=f"answer_{current}")
+                answer = st.text_area(
+                    "Your Answer", key=f"answer_{current}"
+                )
 
                 if st.button("Submit Answer"):
                     if not answer.strip():
@@ -271,24 +364,75 @@ def main():
                     else:
                         with st.spinner("Evaluating your answer..."):
                             try:
-                                raw = evaluate_answer(questions[current], answer, st.session_state['mock_qtype'])
-                                clean = raw.replace("```json", "").replace("```", "").strip()
+                                raw = evaluate_answer(
+                                    questions[current],
+                                    answer,
+                                    st.session_state['mock_qtype']
+                                )
+                                clean = raw.replace("```json", "").replace(
+                                    "```", ""
+                                ).strip()
                                 eval_result = json.loads(clean)
+
                                 st.session_state['mock_answers'].append(answer)
-                                st.session_state['mock_scores'].append(eval_result['score'])
+                                st.session_state['mock_scores'].append(
+                                    eval_result['score']
+                                )
+                                st.session_state['mock_feedback'].append(
+                                    eval_result.get(
+                                        'feedback', 'No feedback available.'
+                                    )
+                                )
                                 st.session_state['current_q'] += 1
                                 st.rerun()
+
                             except Exception as e:
                                 st.error(f"Error: {e}")
+
             else:
                 st.success("🎉 Mock Interview Complete!")
                 st.session_state['interview_active'] = False
+
                 if st.session_state['mock_scores']:
-                    avg = sum(st.session_state['mock_scores']) / len(st.session_state['mock_scores'])
+                    avg = sum(st.session_state['mock_scores']) / len(
+                        st.session_state['mock_scores']
+                    )
                     st.metric("Average Score", f"{avg:.1f}/10")
-                    st.session_state['final_scores'] = st.session_state['mock_scores']
-                    st.session_state['final_questions'] = st.session_state['mock_questions']
-                    st.session_state['final_answers'] = st.session_state['mock_answers']
+
+                    st.session_state['final_scores'] = (
+                        st.session_state['mock_scores']
+                    )
+                    st.session_state['final_questions'] = (
+                        st.session_state['mock_questions']
+                    )
+                    st.session_state['final_answers'] = (
+                        st.session_state['mock_answers']
+                    )
+
+        # ================================
+        # INTERVIEW RESULT
+        # ================================
+        if (
+            not st.session_state.get('interview_active', False)
+            and st.session_state.get('mock_feedback')
+            and st.session_state.get('final_scores')
+        ):
+            st.subheader("Interview Result")
+
+            for i, feedback in enumerate(
+                st.session_state['mock_feedback']
+            ):
+                with st.expander(f"Question {i + 1} - Result"):
+                    st.write(st.session_state['final_questions'][i])
+                    st.write(
+                        "Your Answer:",
+                        st.session_state['final_answers'][i]
+                    )
+                    st.write(
+                        "Score:",
+                        st.session_state['final_scores'][i]
+                    )
+                    st.write("Feedback:", feedback)
 
     # ================================
     # PERFORMANCE DASHBOARD
@@ -306,15 +450,21 @@ def main():
 
             with st.spinner("Analyzing performance..."):
                 try:
-                    raw = generate_performance_analysis(scores, questions, answers)
-                    clean = raw.replace("```json", "").replace("```", "").strip()
+                    raw = generate_performance_analysis(
+                        scores, questions, answers
+                    )
+                    clean = raw.replace("```json", "").replace(
+                        "```", ""
+                    ).strip()
                     result = json.loads(clean)
 
                     col1, col2 = st.columns(2)
+
                     with col1:
                         st.success("💪 Strong Areas")
                         for area in result['strong_areas']:
                             st.write(f"✅ {area}")
+
                     with col2:
                         st.error("📈 Weak Areas")
                         for area in result['weak_areas']:
@@ -325,6 +475,7 @@ def main():
                         st.write(f"• {s}")
 
                     st.info(f"**Summary:** {result['summary']}")
+
                 except Exception as e:
                     st.error(f"Error: {e}")
         else:
@@ -336,6 +487,7 @@ def main():
     elif menu == "📈 Progress Tracking":
         st.subheader("📈 Progress Tracking")
         users = get_all_users()
+
         if users:
             for user in users:
                 st.write(f"👤 **{user[1]}** — {user[2]} — {user[3]}")
