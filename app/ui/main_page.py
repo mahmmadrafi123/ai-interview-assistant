@@ -519,7 +519,7 @@ def main():
         else:
             st.info("Complete a Mock Interview first to see your performance!")
 
-    # ================================
+        # ================================
     # PROGRESS TRACKING
     # ================================
     elif menu == "📈 Progress Tracking":
@@ -539,6 +539,29 @@ def main():
             if not sessions:
                 st.info("No interview history yet. Complete a Mock Interview first.")
             else:
+                # Sort interviews by date
+                sorted_sessions = sorted(
+                    sessions, key=lambda s: s[4] or ""
+                )
+
+                # Progress graph
+                scores = [
+                    float(s[3]) for s in sorted_sessions
+                    if s[3] is not None
+                ]
+
+                if scores:
+                    st.metric("Overall Average", f"{sum(scores) / len(scores):.1f}/10")
+
+                    st.subheader("Interview Score Progress")
+
+                    chart_data = {
+                        "Interview Score": scores
+                    }
+
+                    st.line_chart(chart_data, y="Interview Score")
+
+                # Previous interview history
                 for session in sessions:
                     session_id = session[0]
                     session_type = session[2]
