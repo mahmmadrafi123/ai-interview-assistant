@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+    let alreadySent = false;
+
+    function sendToStreamlit(type, data = {}) {
+        window.parent.postMessage({
+            isStreamlitMessage: true,
+            type: type,
+            ...data
+        }, "*");
+    }
+
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden && !alreadySent) {
+            alreadySent = true;
+            sendToStreamlit("streamlit:setComponentValue", {
+                value: "tab_switched",
+                dataType: "json"
+            });
+        }
+    });
+
+    sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
+    sendToStreamlit("streamlit:setFrameHeight", { height: 0 });
+</script>
+</body>
+</html>

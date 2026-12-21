@@ -1,6 +1,7 @@
 import streamlit as st
 import json
 import re
+from app.ui.tab_monitor import tab_monitor
 from app.database.db_setup import create_tables
 from app.repositories.interview_repository import (
     save_user, get_all_users, save_session,
@@ -175,25 +176,27 @@ def main():
                     st.session_state['mock_scores'] = []
                     st.session_state['current_q'] = 0
                     st.session_state['interview_active'] = True
+                    st.session_state['interview_id'] = st.session_state.get('interview_id', 0) + 1
                     st.session_state['mock_qtype'] = qtype
                     st.session_state['tab_switched'] = False
                     st.rerun()
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-        params = st.query_params
-        if params.get("tab_switched") == "true":
-            st.session_state['tab_switched'] = True
-            st.query_params.clear()
+                  params = st.query_params
 
-        if st.session_state.get('tab_switched') and st.session_state.get('interview_active'):
-            st.session_state['interview_active'] = False
-            st.session_state['mock_questions'] = []
-            st.session_state['current_q'] = 0
-            st.session_state['tab_switched'] = False
-            st.error("❌ Interview Cancelled! Tab switching detected!")
-            st.stop()
+        if st.session_state.get('interview_active') and st.session_state['mock_questions']:
+            tab_event = tab_monitor(
+                key=f"tab_monitor_{st.session_state.get('interview_id', 0)}"
+            )
 
+            if tab_event == "tab_switched":
+                st.session_state['interview_active'] = False
+                st.session_state['mock_questions'] = []
+                st.session_state['current_q'] = 0
+                st.error("❌ Interview Cancelled! Tab switching detected!")
+                st.stop()
+                
         if st.session_state.get('interview_active') and st.session_state['mock_questions']:
             current = st.session_state['current_q']
             questions = st.session_state['mock_questions']
