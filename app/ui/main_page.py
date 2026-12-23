@@ -1,3 +1,4 @@
+
 import streamlit as st
 import json
 import re
@@ -9,7 +10,9 @@ from app.repositories.interview_repository import (
 )
 from app.services.ai_service import (
     generate_technical_questions, generate_hr_questions,
-    generate_coding_questions, evaluate_answer, generate_performance_analysis
+    generate_coding_questions, evaluate_answer,
+    generate_performance_analysis,
+    generate_practice_questions, evaluate_practice_answer
 )
 
 
@@ -60,6 +63,7 @@ def main():
         "💻 Technical Questions",
         "🤝 HR Questions",
         "👨‍💻 Coding Questions",
+        "📚 Practice Mode",
         "🎤 Mock Interview",
         "📊 Performance Dashboard",
         "📈 Progress Tracking"
@@ -194,7 +198,257 @@ def main():
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-        # ================================
+    # ================================
+    # PRACTICE MODE
+    # ================================
+    elif menu == "📚 Practice Mode":
+        st.subheader("📚 Topic-wise Practice Mode")
+
+        st.write(
+            "Improve your knowledge by practising questions "
+            "from specific topics. No time limit!"
+        )
+
+        # Initialize practice session
+        if 'practice_questions' not in st.session_state:
+            st.session_state['practice_questions'] = []
+
+        if 'practice_evaluations' not in st.session_state:
+            st.session_state['practice_evaluations'] = {}
+
+        if 'practice_answers' not in st.session_state:
+            st.session_state['practice_answers'] = {}
+
+        if 'practice_current_q' not in st.session_state:
+            st.session_state['practice_current_q'] = 0
+
+        if 'practice_active' not in st.session_state:
+            st.session_state['practice_active'] = False
+
+        if 'practice_completed' not in st.session_state:
+            st.session_state['practice_completed'] = False
+
+        if 'practice_round_id' not in st.session_state:
+            st.session_state['practice_round_id'] = 0
+
+        topic = st.selectbox(
+            "Select Topic",
+            [
+                "Python",
+                "Java",
+                "SQL",
+                "HTML and CSS",
+                "JavaScript",
+                "Object-Oriented Programming (OOP)",
+                "Data Structures",
+                "DBMS",
+                "Operating Systems",
+                "Computer Networks"
+            ],
+            key="practice_topic"
+        )
+
+        difficulty = st.selectbox(
+            "Select Difficulty",
+            ["Easy", "Medium", "Hard"],
+            key="practice_difficulty"
+        )
+
+        role = st.text_input(
+            "Target Role",
+            value=st.session_state.get(
+                'target_role', 'Fresher'
+            ),
+            key="practice_role"
+        )
+
+        if st.button("🚀 Start Practice"):
+            with st.spinner("AI is preparing your practice questions..."):
+                try:
+                    raw = generate_practice_questions(
+                        topic, difficulty, role
+                    )
+
+                    result = json.loads(raw)
+                    questions = result.get('questions', [])
+
+                    if len(questions) != 5:
+                        raise ValueError(
+                            "AI did not generate exactly 5 questions. "
+                            "Please try again."
+                        )
+
+                    st.session_state['practice_questions'] = questions
+                    st.session_state['practice_evaluations'] = {}
+                    st.session_state['practice_answers'] = {}
+                    st.session_state['practice_current_q'] = 0
+                    st.session_state['practice_active'] = True
+                    st.session_state['practice_completed'] = False
+                    st.session_state['practice_round_id'] += 1
+                    st.rerun()
+
+                except Exception as e:
+                    st.error(f"Practice generation error: {e}")
+
+        # Display practice questions
+        if (
+            st.session_state['practice_active']
+            and st.session_state['practice_questions']
+        ):
+            current = st.session_state['practice_current_q']
+            questions = st.session_state['practice_questions']
+
+            if current < len(questions):
+                question_data = questions[current]
+
+                st.divider()
+                st.progress((current + 1) / len(questions))
+
+                st.info(
+                    f"**Question {current + 1}/{len(questions)}:** "
+                    f"{question_data['question']}"
+                )
+
+                # Check whether this question was already evaluated
+                if current not in st.session_state['practice_evaluations']:
+
+                    answer = st.text_area(
+                        "Your Answer",
+                        key=(
+                            f"practice_answer_"
+                            f"{st.session_state['practice_round_id']}_"
+                            f"{current}"
+                        ),
+                        height=150,
+                        placeholder="Type your answer here..."
+                    )
+
+                    if st.button("Submit Answer", key="practice_submit"):
+                        if not answer.strip():
+                            st.warning("Please enter your answer first!")
+                        else:
+                            with st.spinner("AI is evaluating your answer..."):
+                                try:
+                                    raw = evaluate_practice_answer(
+                                        question_data['question'],
+                                        question_data['answer'],
+                                        answer,
+                                        st.session_state['practice_topic']
+                                    )
+
+                                    evaluation = json.loads(raw)
+
+                                    score = float(evaluation['score'])
+                                    score = max(0, min(10, score))
+                                    evaluation['score'] = score
+
+                                    st.session_state[
+                                        'practice_answers'
+                                    ][current] = answer
+
+                                    st.session_state[
+                                        'practice_evaluations'
+                                    ][current] = evaluation
+
+                                    st.rerun()
+
+                                except Exception as e:
+                                    st.error(
+                                        f"Evaluation error: {e}"
+                                    )
+
+                else:
+                    evaluation = st.session_state[
+                        'practice_evaluations'
+                    ][current]
+
+                    st.subheader("📋 Your Result")
+
+                    st.metric(
+                        "Your Score",
+                        f"{evaluation['score']:.1f}/10"
+                    )
+
+                    st.write("**Your Answer:**")
+                    st.write(
+                        st.session_state['practice_answers'][current]
+                    )
+
+                    st.success(
+                        f"**AI Feedback:** {evaluation['feedback']}"
+                    )
+
+                    with st.expander("✅ View Correct Answer"):
+                        st.write(evaluation['correct_answer'])
+
+                    with st.expander("💡 Understand the Explanation"):
+                        st.write(evaluation['explanation'])
+
+                    st.info(
+                        f"**How to improve:** "
+                        f"{evaluation.get('improvement', 'Keep practising.')}"
+                    )
+
+                    if current < len(questions) - 1:
+                        if st.button(
+                            "Next Question ➡️",
+                            key="practice_next"
+                        ):
+                            st.session_state['practice_current_q'] += 1
+                            st.rerun()
+
+                    else:
+                        if st.button(
+                            "Finish Practice 🎉",
+                            key="practice_finish"
+                        ):
+                            st.session_state['practice_active'] = False
+                            st.session_state['practice_completed'] = True
+                            st.rerun()
+
+        # Final practice result
+        if st.session_state['practice_completed']:
+            evaluations = list(
+                st.session_state['practice_evaluations'].values()
+            )
+
+            if evaluations:
+                average = sum(
+                    item['score'] for item in evaluations
+                ) / len(evaluations)
+
+                st.divider()
+                st.success("🎉 Practice Session Completed!")
+
+                st.metric(
+                    "Final Practice Score",
+                    f"{average:.1f}/10"
+                )
+
+                st.write(
+                    f"Questions completed: {len(evaluations)}/5"
+                )
+
+                st.subheader("📊 Practice Summary")
+
+                for i, evaluation in enumerate(evaluations, 1):
+                    with st.expander(
+                        f"Question {i} — Score: "
+                        f"{evaluation['score']:.1f}/10"
+                    ):
+                        st.write(
+                            st.session_state['practice_questions'][i - 1][
+                                'question'
+                            ]
+                        )
+                        st.write("Feedback:", evaluation['feedback'])
+
+                st.info(
+                    "Keep practising to improve your knowledge "
+                    "and interview performance!"
+                )
+
+    # ================================
     # MOCK INTERVIEW
     # ================================
     elif menu == "🎤 Mock Interview":
@@ -435,7 +689,7 @@ def main():
                         st.session_state['final_scores'][i]
                     )
                     st.write("Feedback:", feedback)
-                    
+
     # ================================
     # PERFORMANCE DASHBOARD
     # ================================
@@ -546,3 +800,7 @@ def main():
                             st.write("Score:", row[3])
                             st.write("Feedback:", row[4])
                             st.divider()
+
+
+if __name__ == "__main__":
+    main()

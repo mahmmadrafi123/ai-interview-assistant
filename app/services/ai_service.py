@@ -1,3 +1,4 @@
+
 from groq import Groq
 import json
 import streamlit as st
@@ -189,6 +190,80 @@ def generate_performance_analysis(scores, questions, answers):
         "weak_areas": ["area1", "area2"],
         "improvement_suggestions": ["suggestion1", "suggestion2"],
         "summary": "Overall performance summary"
+    }}
+    """
+
+    return get_ai_response(prompt)
+
+
+# =====================================
+# PRACTICE MODE FUNCTIONS
+# =====================================
+
+def generate_practice_questions(topic, difficulty, role):
+    """Generate topic-based practice questions"""
+
+    import random
+    seed = random.randint(1, 9999)
+
+    prompt = f"""
+    Generate exactly 5 practice questions.
+
+    Topic: {topic}
+    Difficulty: {difficulty}
+    Target Role: {role}
+    Seed: {seed}
+
+    Requirements:
+    - Questions must focus only on the selected topic.
+    - Questions should help the user improve knowledge.
+    - Use different questions each time.
+    - Provide a correct answer for every question.
+    - Provide a simple explanation for every answer.
+    - Keep answers and explanations clear and beginner-friendly.
+
+    Return ONLY valid JSON:
+    {{
+        "questions": [
+            {{
+                "question": "Question here",
+                "answer": "Correct answer here",
+                "explanation": "Simple explanation here"
+            }}
+        ]
+    }}
+    """
+
+    return get_ai_response(prompt)
+
+
+def evaluate_practice_answer(question, correct_answer, user_answer, topic):
+    """Evaluate a practice answer and provide learning feedback"""
+
+    prompt = f"""
+    Evaluate the user's practice answer.
+
+    Topic: {topic}
+    Question: {question}
+    Reference Correct Answer: {correct_answer}
+    User Answer: {user_answer}
+
+    Requirements:
+    - Give a score between 0 and 10.
+    - Evaluate technical correctness and relevance.
+    - Be fair. Accept different wording if the meaning is correct.
+    - Explain what the user did correctly or incorrectly.
+    - Give the correct answer.
+    - Provide a simple explanation for learning.
+    - Keep feedback beginner-friendly.
+
+    Return ONLY valid JSON:
+    {{
+        "score": 8,
+        "feedback": "Feedback about the user's answer",
+        "correct_answer": "Correct answer here",
+        "explanation": "Simple explanation here",
+        "improvement": "How the user can improve"
     }}
     """
 
