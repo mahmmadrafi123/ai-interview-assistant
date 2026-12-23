@@ -138,6 +138,47 @@ def main():
         font-weight: 650;
         min-height: 42px;
     }
+
+    /* Improve contrast for Streamlit's default page headings */
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp [data-testid="stCaptionContainer"] {
+        color: #f8fafc !important;
+    }
+
+    /* Keep sidebar labels light, but input values dark on white controls */
+    [data-testid="stSidebar"] [data-testid="stTextInput"] input,
+    [data-testid="stSidebar"] [data-baseweb="select"] div,
+    [data-testid="stSidebar"] [data-baseweb="select"] input {
+        color: #1f2937 !important;
+        -webkit-text-fill-color: #1f2937 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stTextInput"] input,
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background-color: #ffffff !important;
+    }
+
+    /* Sidebar status messages need readable text on their pale backgrounds */
+    [data-testid="stSidebar"] [data-testid="stAlert"] {
+        color: #1f2937 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stAlert"] * {
+        color: #1f2937 !important;
+    }
+
+    /* Main-page form controls: dark values on light input surfaces */
+    .stApp [data-testid="stTextInput"] input,
+    .stApp [data-testid="stTextArea"] textarea,
+    .stApp [data-baseweb="select"] input,
+    .stApp [data-baseweb="select"] div {
+        color: #1f2937;
+        -webkit-text-fill-color: #1f2937;
+    }
+    .stApp [data-testid="stTextInput"] input,
+    .stApp [data-testid="stTextArea"] textarea,
+    .stApp [data-baseweb="select"] > div {
+        background-color: #ffffff;
+    }
+
     @media (max-width: 700px) {
         .hero-card { padding: 23px 20px; }
         .hero-title { font-size: 25px; }
