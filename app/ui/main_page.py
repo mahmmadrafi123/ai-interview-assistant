@@ -27,158 +27,185 @@ def main():
 
     st.markdown("""
     <style>
+    /* Clean light workspace for reliable text contrast */
     .stApp {
-        background: linear-gradient(135deg, #0b1220 0%, #101b2d 55%, #111827 100%);
+        background: #f3f6fb;
+        color: #172033;
     }
+    section.main > div {
+        background: transparent;
+    }
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp p, .stApp label, .stApp [data-testid="stCaptionContainer"] {
+        color: #172033 !important;
+    }
+    .stApp [data-testid="stCaptionContainer"] p {
+        color: #526078 !important;
+    }
+
+    /* Dark sidebar; never apply light text to input/select contents */
     [data-testid="stSidebar"] {
-        background: #0a1020;
-        border-right: 1px solid rgba(148, 163, 184, 0.16);
+        background: #111827;
+        border-right: 1px solid #263449;
     }
-    [data-testid="stSidebar"] * {
-        color: #e5e7eb;
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] label,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+        color: #e5eaf3 !important;
     }
+    [data-testid="stSidebar"] input,
+    [data-testid="stSidebar"] textarea {
+        background: #ffffff !important;
+        color: #172033 !important;
+        -webkit-text-fill-color: #172033 !important;
+        caret-color: #172033 !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background: #ffffff !important;
+        color: #172033 !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] span,
+    [data-testid="stSidebar"] [data-baseweb="select"] input,
+    [data-testid="stSidebar"] [data-baseweb="select"] svg {
+        color: #172033 !important;
+        fill: #172033 !important;
+        -webkit-text-fill-color: #172033 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stAlert"] p,
+    [data-testid="stSidebar"] [data-testid="stAlert"] span {
+        color: #173322 !important;
+        -webkit-text-fill-color: #173322 !important;
+    }
+
+    /* Main page controls: light surface, dark readable values */
+    .stApp [data-testid="stTextInput"] input,
+    .stApp [data-testid="stTextArea"] textarea,
+    .stApp [data-testid="stNumberInput"] input {
+        background: #ffffff !important;
+        color: #172033 !important;
+        -webkit-text-fill-color: #172033 !important;
+        caret-color: #172033 !important;
+        border-color: #cbd5e1 !important;
+    }
+    .stApp [data-baseweb="select"] > div {
+        background: #ffffff !important;
+        color: #172033 !important;
+        border-color: #cbd5e1 !important;
+    }
+    .stApp [data-baseweb="select"] span,
+    .stApp [data-baseweb="select"] input {
+        color: #172033 !important;
+        -webkit-text-fill-color: #172033 !important;
+    }
+
     .hero-card {
-        padding: 30px 32px;
+        padding: 32px 34px;
         border-radius: 22px;
-        background: linear-gradient(115deg, #172554 0%, #1e3a8a 48%, #0f766e 100%);
-        border: 1px solid rgba(255,255,255,0.15);
-        margin: 8px 0 24px 0;
-        box-shadow: 0 14px 35px rgba(0,0,0,0.20);
+        background: linear-gradient(115deg, #172554 0%, #1d4ed8 52%, #0f766e 100%);
+        border: 1px solid rgba(255,255,255,0.25);
+        margin: 10px 0 25px 0;
+        box-shadow: 0 14px 32px rgba(30, 64, 175, 0.16);
     }
     .hero-kicker {
-        color: #bfdbfe;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 1.6px;
+        color: #dbeafe !important;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.7px;
         text-transform: uppercase;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
     }
     .hero-title {
-        color: #ffffff;
+        color: #ffffff !important;
         font-size: 32px;
         font-weight: 800;
         line-height: 1.2;
         margin: 0 0 10px 0;
     }
     .hero-copy {
-        color: #dbeafe;
+        color: #eff6ff !important;
         font-size: 15px;
         margin: 0;
     }
     .stat-card {
-        background: rgba(30, 41, 59, 0.88);
-        border: 1px solid rgba(148, 163, 184, 0.20);
+        background: #ffffff;
+        border: 1px solid #e1e7f0;
         border-radius: 16px;
         padding: 19px 20px;
         min-height: 112px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
     }
     .stat-label {
-        color: #a5b4fc;
-        font-size: 12px;
-        font-weight: 700;
+        color: #526078 !important;
+        font-size: 11px;
+        font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 1px;
     }
     .stat-value {
-        color: #f8fafc;
+        color: #14213d !important;
         font-size: 27px;
         font-weight: 800;
         margin-top: 8px;
     }
     .stat-note {
-        color: #94a3b8;
+        color: #64748b !important;
         font-size: 12px;
         margin-top: 2px;
     }
     .section-heading {
-        color: #f8fafc;
+        color: #172033 !important;
         font-size: 21px;
-        font-weight: 750;
-        margin: 25px 0 12px 0;
+        font-weight: 800;
+        margin: 26px 0 13px 0;
     }
     .feature-card {
-        background: rgba(30, 41, 59, 0.82);
-        border: 1px solid rgba(148, 163, 184, 0.20);
+        background: #ffffff;
+        border: 1px solid #e1e7f0;
         border-radius: 17px;
         padding: 20px;
         min-height: 158px;
         margin-bottom: 14px;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .feature-icon {
-        font-size: 25px;
-        margin-bottom: 9px;
+    .feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
     }
+    .feature-icon { font-size: 25px; margin-bottom: 9px; }
     .feature-title {
-        color: #f8fafc;
-        font-size: 17px;
-        font-weight: 750;
+        color: #172033 !important;
+        font-size: 16px;
+        font-weight: 800;
         margin-bottom: 7px;
     }
     .feature-copy {
-        color: #cbd5e1;
+        color: #526078 !important;
         font-size: 13px;
         line-height: 1.5;
     }
     .tip-card {
-        background: rgba(15, 118, 110, 0.14);
-        border: 1px solid rgba(45, 212, 191, 0.30);
+        background: #e8f7f4;
+        border: 1px solid #b7e4dc;
         border-radius: 16px;
         padding: 18px 20px;
-        color: #ccfbf1;
+        color: #164e48 !important;
         margin-top: 8px;
+        line-height: 1.65;
     }
+    .tip-card strong { color: #123f3a !important; }
     div[data-testid="stMetric"] {
-        background: rgba(30, 41, 59, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: #ffffff;
+        border: 1px solid #e1e7f0;
         padding: 13px 15px;
         border-radius: 14px;
     }
     .stButton > button {
         border-radius: 10px;
-        font-weight: 650;
+        font-weight: 700;
         min-height: 42px;
     }
-
-    /* Improve contrast for Streamlit's default page headings */
-    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-    .stApp [data-testid="stCaptionContainer"] {
-        color: #f8fafc !important;
-    }
-
-    /* Keep sidebar labels light, but input values dark on white controls */
-    [data-testid="stSidebar"] [data-testid="stTextInput"] input,
-    [data-testid="stSidebar"] [data-baseweb="select"] div,
-    [data-testid="stSidebar"] [data-baseweb="select"] input {
-        color: #1f2937 !important;
-        -webkit-text-fill-color: #1f2937 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stTextInput"] input,
-    [data-testid="stSidebar"] [data-baseweb="select"] > div {
-        background-color: #ffffff !important;
-    }
-
-    /* Sidebar status messages need readable text on their pale backgrounds */
-    [data-testid="stSidebar"] [data-testid="stAlert"] {
-        color: #1f2937 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stAlert"] * {
-        color: #1f2937 !important;
-    }
-
-    /* Main-page form controls: dark values on light input surfaces */
-    .stApp [data-testid="stTextInput"] input,
-    .stApp [data-testid="stTextArea"] textarea,
-    .stApp [data-baseweb="select"] input,
-    .stApp [data-baseweb="select"] div {
-        color: #1f2937;
-        -webkit-text-fill-color: #1f2937;
-    }
-    .stApp [data-testid="stTextInput"] input,
-    .stApp [data-testid="stTextArea"] textarea,
-    .stApp [data-baseweb="select"] > div {
-        background-color: #ffffff;
-    }
-
     @media (max-width: 700px) {
         .hero-card { padding: 23px 20px; }
         .hero-title { font-size: 25px; }
