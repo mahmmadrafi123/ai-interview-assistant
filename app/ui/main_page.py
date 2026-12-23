@@ -27,188 +27,258 @@ def main():
 
     st.markdown("""
     <style>
-    /* Clean light workspace for reliable text contrast */
+    /* ---------- Premium workspace foundation ---------- */
+    :root {
+        --ink: #172033;
+        --muted: #667085;
+        --line: #e5eaf2;
+        --surface: #ffffff;
+        --brand: #4f46e5;
+        --brand-dark: #3730a3;
+    }
     .stApp {
-        background: #f3f6fb;
-        color: #172033;
+        background: #f4f6fb;
+        color: var(--ink);
     }
-    section.main > div {
-        background: transparent;
-    }
-    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-    .stApp p, .stApp label, .stApp [data-testid="stCaptionContainer"] {
-        color: #172033 !important;
-    }
-    .stApp [data-testid="stCaptionContainer"] p {
-        color: #526078 !important;
-    }
+    [data-testid="stAppViewContainer"] { background: #f4f6fb; }
+    [data-testid="stHeader"] { background: rgba(244,246,251,.92); }
+    [data-testid="stMain"] > div { padding-top: 1.8rem; }
+    [data-testid="stMainBlockContainer"] { max-width: 1500px; padding-bottom: 3rem; }
 
-    /* Dark sidebar; never apply light text to input/select contents */
-    [data-testid="stSidebar"] {
-        background: #111827;
-        border-right: 1px solid #263449;
+    /* Main page typography: avoid broad rules that wash out custom cards */
+    .stApp [data-testid="stMarkdownContainer"] h1,
+    .stApp [data-testid="stMarkdownContainer"] h2,
+    .stApp [data-testid="stMarkdownContainer"] h3,
+    .stApp [data-testid="stMarkdownContainer"] h4 {
+        color: #182338 !important;
+        letter-spacing: -0.025em;
+        font-weight: 750;
     }
+    .stApp [data-testid="stMarkdownContainer"] p:not(.hero-copy):not(.feature-copy):not(.stat-note) {
+        color: #344054;
+    }
+    .stApp [data-testid="stCaptionContainer"] p { color: #667085 !important; }
+    .stApp [data-testid="stWidgetLabel"] p,
+    .stApp label { color: #344054 !important; font-weight: 600; }
+
+    /* ---------- Sidebar ---------- */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #111a2e 0%, #17243d 100%);
+        border-right: 1px solid #263650;
+    }
+    [data-testid="stSidebar"] > div:first-child { background: transparent; }
     [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] label,
-    [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-        color: #e5eaf3 !important;
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+    [data-testid="stSidebar"] label {
+        color: #e8edf7 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
+        color: #b9c5d8 !important;
     }
     [data-testid="stSidebar"] input,
-    [data-testid="stSidebar"] textarea {
-        background: #ffffff !important;
-        color: #172033 !important;
-        -webkit-text-fill-color: #172033 !important;
-        caret-color: #172033 !important;
-    }
+    [data-testid="stSidebar"] textarea,
     [data-testid="stSidebar"] [data-baseweb="select"] > div {
         background: #ffffff !important;
-        color: #172033 !important;
+        color: #182338 !important;
+        border: 1px solid #d7deea !important;
+        -webkit-text-fill-color: #182338 !important;
+        caret-color: #182338 !important;
     }
     [data-testid="stSidebar"] [data-baseweb="select"] span,
     [data-testid="stSidebar"] [data-baseweb="select"] input,
     [data-testid="stSidebar"] [data-baseweb="select"] svg {
-        color: #172033 !important;
-        fill: #172033 !important;
-        -webkit-text-fill-color: #172033 !important;
+        color: #182338 !important;
+        fill: #475467 !important;
+        -webkit-text-fill-color: #182338 !important;
     }
     [data-testid="stSidebar"] [data-testid="stAlert"] p,
     [data-testid="stSidebar"] [data-testid="stAlert"] span {
-        color: #173322 !important;
-        -webkit-text-fill-color: #173322 !important;
+        color: #17412d !important;
+        -webkit-text-fill-color: #17412d !important;
     }
 
-    /* Main page controls: light surface, dark readable values */
+    /* ---------- Form controls and readable states ---------- */
     .stApp [data-testid="stTextInput"] input,
     .stApp [data-testid="stTextArea"] textarea,
-    .stApp [data-testid="stNumberInput"] input {
+    .stApp [data-testid="stNumberInput"] input,
+    .stApp [data-testid="stDateInput"] input {
         background: #ffffff !important;
-        color: #172033 !important;
-        -webkit-text-fill-color: #172033 !important;
-        caret-color: #172033 !important;
-        border-color: #cbd5e1 !important;
+        color: #182338 !important;
+        border: 1px solid #cfd7e5 !important;
+        border-radius: 10px !important;
+        -webkit-text-fill-color: #182338 !important;
+        caret-color: #182338 !important;
+    }
+    .stApp input::placeholder,
+    .stApp textarea::placeholder {
+        color: #8792a5 !important;
+        -webkit-text-fill-color: #8792a5 !important;
+        opacity: 1 !important;
     }
     .stApp [data-baseweb="select"] > div {
         background: #ffffff !important;
-        color: #172033 !important;
-        border-color: #cbd5e1 !important;
+        color: #182338 !important;
+        border-color: #cfd7e5 !important;
+        border-radius: 10px !important;
     }
     .stApp [data-baseweb="select"] span,
     .stApp [data-baseweb="select"] input {
-        color: #172033 !important;
-        -webkit-text-fill-color: #172033 !important;
+        color: #182338 !important;
+        -webkit-text-fill-color: #182338 !important;
     }
+    [data-baseweb="popover"] [role="option"] { color: #182338 !important; background: #ffffff !important; }
+    [data-baseweb="popover"] [aria-selected="true"] { background: #eef2ff !important; }
 
-    .hero-card {
-        padding: 32px 34px;
-        border-radius: 22px;
-        background: linear-gradient(115deg, #172554 0%, #1d4ed8 52%, #0f766e 100%);
-        border: 1px solid rgba(255,255,255,0.25);
-        margin: 10px 0 25px 0;
-        box-shadow: 0 14px 32px rgba(30, 64, 175, 0.16);
+    /* ---------- Dashboard hero ---------- */
+    .stApp .hero-card {
+        position: relative;
+        overflow: hidden;
+        padding: 38px 40px;
+        border-radius: 24px;
+        background: linear-gradient(112deg, #172554 0%, #263f91 54%, #0f766e 100%);
+        border: 1px solid rgba(255,255,255,.18);
+        margin: 12px 0 26px;
+        box-shadow: 0 18px 42px rgba(25, 45, 100, .18);
     }
-    .hero-kicker {
+    .stApp .hero-kicker {
         color: #dbeafe !important;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 1.7px;
-        text-transform: uppercase;
-        margin-bottom: 12px;
-    }
-    .hero-title {
-        color: #ffffff !important;
-        font-size: 32px;
-        font-weight: 800;
-        line-height: 1.2;
-        margin: 0 0 10px 0;
-    }
-    .hero-copy {
-        color: #eff6ff !important;
-        font-size: 15px;
-        margin: 0;
-    }
-    .stat-card {
-        background: #ffffff;
-        border: 1px solid #e1e7f0;
-        border-radius: 16px;
-        padding: 19px 20px;
-        min-height: 112px;
-        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
-    }
-    .stat-label {
-        color: #526078 !important;
         font-size: 11px;
         font-weight: 800;
+        letter-spacing: 1.8px;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        margin-bottom: 13px;
     }
-    .stat-value {
-        color: #14213d !important;
-        font-size: 27px;
-        font-weight: 800;
-        margin-top: 8px;
+    .stApp .hero-title {
+        color: #ffffff !important;
+        font-size: clamp(27px, 3vw, 36px);
+        font-weight: 850;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+        margin: 0 0 12px;
     }
-    .stat-note {
-        color: #64748b !important;
-        font-size: 12px;
-        margin-top: 2px;
+    .stApp .hero-copy {
+        color: #f1f5ff !important;
+        font-size: 15px;
+        line-height: 1.7;
+        margin: 0;
+        max-width: 760px;
     }
-    .section-heading {
-        color: #172033 !important;
-        font-size: 21px;
-        font-weight: 800;
-        margin: 26px 0 13px 0;
-    }
-    .feature-card {
+
+    /* ---------- Statistics ---------- */
+    .stApp .stat-card {
         background: #ffffff;
         border: 1px solid #e1e7f0;
-        border-radius: 17px;
-        padding: 20px;
-        min-height: 158px;
-        margin-bottom: 14px;
-        box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border-radius: 18px;
+        padding: 20px 21px;
+        min-height: 122px;
+        box-shadow: 0 7px 22px rgba(16, 24, 40, .045);
     }
-    .feature-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09);
+    .stApp .stat-label {
+        color: #667085 !important;
+        font-size: 10px;
+        font-weight: 850;
+        text-transform: uppercase;
+        letter-spacing: 1.15px;
     }
-    .feature-icon { font-size: 25px; margin-bottom: 9px; }
-    .feature-title {
-        color: #172033 !important;
+    .stApp .stat-value {
+        color: #172554 !important;
+        font-size: 29px;
+        font-weight: 850;
+        line-height: 1.2;
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+    }
+    .stApp .stat-note {
+        color: #667085 !important;
+        font-size: 12px;
+        line-height: 1.5;
+        margin-top: 5px;
+    }
+
+    /* ---------- Feature cards ---------- */
+    .stApp .section-heading {
+        color: #182338 !important;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -.02em;
+        margin: 30px 0 15px;
+    }
+    .stApp .feature-card {
+        background: #ffffff;
+        border: 1px solid #e3e8f1;
+        border-radius: 18px;
+        padding: 22px;
+        min-height: 174px;
+        margin-bottom: 15px;
+        box-shadow: 0 7px 22px rgba(16, 24, 40, .045);
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .stApp .feature-card:hover {
+        transform: translateY(-4px);
+        border-color: #b9c3f7;
+        box-shadow: 0 14px 30px rgba(49, 46, 129, .10);
+    }
+    .stApp .feature-icon { font-size: 27px; margin-bottom: 13px; }
+    .stApp .feature-title {
+        color: #182338 !important;
         font-size: 16px;
         font-weight: 800;
-        margin-bottom: 7px;
+        line-height: 1.35;
+        margin-bottom: 8px;
     }
-    .feature-copy {
-        color: #526078 !important;
+    .stApp .feature-copy {
+        color: #596579 !important;
         font-size: 13px;
-        line-height: 1.5;
+        line-height: 1.6;
     }
-    .tip-card {
-        background: #e8f7f4;
-        border: 1px solid #b7e4dc;
+    .stApp .tip-card {
+        background: #eef2ff;
+        border: 1px solid #d6ddff;
+        border-left: 4px solid #4f46e5;
         border-radius: 16px;
-        padding: 18px 20px;
-        color: #164e48 !important;
-        margin-top: 8px;
-        line-height: 1.65;
+        padding: 19px 22px;
+        color: #344075 !important;
+        margin-top: 10px;
+        line-height: 1.7;
     }
-    .tip-card strong { color: #123f3a !important; }
-    div[data-testid="stMetric"] {
+    .stApp .tip-card strong { color: #252d65 !important; }
+
+    /* ---------- Shared app components ---------- */
+    .stApp [data-testid="stMetric"] {
         background: #ffffff;
-        border: 1px solid #e1e7f0;
-        padding: 13px 15px;
-        border-radius: 14px;
+        border: 1px solid #e3e8f1;
+        padding: 15px 17px;
+        border-radius: 15px;
+        box-shadow: 0 5px 16px rgba(16, 24, 40, .035);
     }
-    .stButton > button {
-        border-radius: 10px;
-        font-weight: 700;
-        min-height: 42px;
+    .stApp [data-testid="stMetricLabel"] p { color: #667085 !important; }
+    .stApp [data-testid="stMetricValue"] { color: #172554 !important; }
+    .stApp [data-testid="stAlert"] p,
+    .stApp [data-testid="stAlert"] span { color: #263449 !important; }
+    .stApp .stButton > button {
+        border-radius: 11px;
+        min-height: 43px;
+        font-weight: 750;
+        border: 1px solid #d0d5dd;
+        transition: all .15s ease;
     }
-    @media (max-width: 700px) {
-        .hero-card { padding: 23px 20px; }
-        .hero-title { font-size: 25px; }
+    .stApp .stButton > button[kind="primary"] {
+        background: linear-gradient(110deg, #4338ca, #2563eb);
+        color: #ffffff !important;
+        border: 0;
+        box-shadow: 0 5px 14px rgba(67, 56, 202, .18);
+    }
+    .stApp .stButton > button:hover { border-color: #818cf8; color: #3730a3; }
+    .stApp hr { border-color: #e1e7f0; }
+
+    @media (max-width: 900px) {
+        .stApp .hero-card { padding: 28px 25px; }
+        .stApp .feature-card { min-height: 155px; }
+    }
+    @media (max-width: 600px) {
+        [data-testid="stMainBlockContainer"] { padding-left: 1rem; padding-right: 1rem; }
+        .stApp .hero-card { padding: 24px 20px; border-radius: 18px; }
+        .stApp .hero-title { font-size: 26px; }
     }
     </style>
     """, unsafe_allow_html=True)
