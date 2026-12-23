@@ -336,6 +336,10 @@ def main():
                                 clearInterval(timerInterval);
                                 timerEl.innerHTML = '⏰ Time Up!';
                                 timerEl.style.color = 'red';
+
+                                const url = new URL(parentWindow.location.href);
+                                url.searchParams.set("time_up", "true");
+                                parentWindow.location.href = url.toString();
                             }}
                         }}
                     }}, 1000);
@@ -354,13 +358,52 @@ def main():
 
                 if params.get("time_up") == "true":
                     st.query_params.clear()
-                    st.session_state['mock_answers'].append(
-                        "No answer — Time Up!"
+
+                    timed_answer = st.session_state.get(
+                        f"answer_{current}", ""
                     )
-                    st.session_state['mock_scores'].append(0)
-                    st.session_state['mock_feedback'].append(
-                        "Time Up! No answer submitted."
-                    )
+
+                    if timed_answer.strip():
+                        with st.spinner("Evaluating your answer..."):
+                            try:
+                                raw = evaluate_answer(
+                                    questions[current],
+                                    timed_answer,
+                                    st.session_state['mock_qtype']
+                                )
+
+                                clean = raw.replace(
+                                    "```json", ""
+                                ).replace("```", "").strip()
+
+                                eval_result = json.loads(clean)
+
+                                st.session_state['mock_answers'].append(
+                                    timed_answer
+                                )
+                                st.session_state['mock_scores'].append(
+                                    eval_result['score']
+                                )
+                                st.session_state['mock_feedback'].append(
+                                    eval_result.get(
+                                        'feedback',
+                                        'No feedback available.'
+                                    )
+                                )
+
+                            except Exception as e:
+                                st.error(f"Error: {e}")
+                                st.stop()
+
+                    else:
+                        st.session_state['mock_answers'].append(
+                            "No answer — Time Up!"
+                        )
+                        st.session_state['mock_scores'].append(0)
+                        st.session_state['mock_feedback'].append(
+                            "Time Up! No answer submitted."
+                        )
+
                     st.session_state['current_q'] += 1
                     st.rerun()
 
@@ -519,7 +562,7 @@ def main():
         else:
             st.info("Complete a Mock Interview first to see your performance!")
 
-        # ================================
+    # ================================
     # PROGRESS TRACKING
     # ================================
     elif menu == "📈 Progress Tracking":
