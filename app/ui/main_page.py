@@ -290,44 +290,62 @@ def main():
     [data-testid="stSidebar"] [data-testid="stAlert"] p,
     [data-testid="stSidebar"] [data-testid="stAlert"] span { color: #e8fff7 !important; }
 
-    /* FIX STREAMLIT ALERTS + SIDEBAR INPUT CONTRAST */
-    .stApp [data-testid="stAlert"],
-    .stApp [data-testid="stAlert"] *,
-    .stApp [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p,
-    .stApp [data-testid="stAlert"] [data-testid="stMarkdownContainer"] span {
-        color: #f8fafc !important;
-        -webkit-text-fill-color: #f8fafc !important;
-        opacity: 1 !important;
-    }
-    .stApp [data-testid="stAlert"] {
-        background: #172d46 !important;
-        border: 1px solid #3b82a0 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stAlert"],
-    [data-testid="stSidebar"] [data-testid="stAlert"] * {
-        color: #eafff8 !important;
-        -webkit-text-fill-color: #eafff8 !important;
-        opacity: 1 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stTextInput"] input,
-    [data-testid="stSidebar"] [data-baseweb="input"] input {
-        background-color: #17263a !important;
-        color: #ffffff !important;
-        -webkit-text-fill-color: #ffffff !important;
-        caret-color: #20c7b5 !important;
-        opacity: 1 !important;
-    }
-    [data-testid="stSidebar"] input::placeholder {
-        color: #afc1d6 !important;
-        -webkit-text-fill-color: #afc1d6 !important;
-        opacity: 1 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] *,
-    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
-        color: #e7eef8 !important;
-        -webkit-text-fill-color: #e7eef8 !important;
-        opacity: 1 !important;
-    }
+    /* ===== FINAL TEXT VISIBILITY FIX ===== */
+
+/* All Streamlit alert text */
+[data-testid="stAlert"] *,
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Sidebar input field */
+[data-testid="stSidebar"] div[data-baseweb="input"],
+[data-testid="stSidebar"] div[data-baseweb="input"] > div {
+    background-color: #17263A !important;
+    border: 1px solid #4F8CFF !important;
+}
+
+[data-testid="stSidebar"] div[data-baseweb="input"] input {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    caret-color: #20C7B5 !important;
+    background-color: transparent !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stSidebar"] input::placeholder {
+    color: #B6C3D5 !important;
+    -webkit-text-fill-color: #B6C3D5 !important;
+    opacity: 1 !important;
+}
+
+/* Custom dashboard and profile messages */
+.stApp .visibility-message {
+    padding: 13px 17px;
+    border-radius: 10px;
+    color: #FFFFFF !important;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    opacity: 1 !important;
+}
+
+.stApp .visibility-info {
+    background: #173653 !important;
+    border: 1px solid #4F8CFF !important;
+}
+
+.stApp .visibility-success {
+    background: #103B35 !important;
+    border: 1px solid #20C7B5 !important;
+}
+
+.stApp .visibility-message * {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
 
     @media (max-width: 900px) {
         .stApp .hero-card { padding: 29px 26px; }
@@ -371,7 +389,12 @@ def main():
                         st.session_state['target_role'] = u[2]
                         st.session_state['experience'] = u[3]
                         st.session_state['skills'] = u[4]
-                        st.sidebar.success(f"✅ Loaded: {u[1]}")
+                        st.sidebar.markdown(
+    f'<div class="visibility-message visibility-success">'
+    f'✅ Loaded: {html.escape(str(u[1]))}'
+    f'</div>',
+    unsafe_allow_html=True
+)
         else:
             st.sidebar.info("No profile found! Create one below.")
 
@@ -490,8 +513,12 @@ def main():
         """, unsafe_allow_html=True)
 
         if not user_name:
-            st.info("Create or load your profile from the sidebar to personalise your dashboard.")
-
+    st.markdown(
+        '<div class="visibility-message visibility-info">'
+        'Create or load your profile from the sidebar to personalise your dashboard.'
+        '</div>',
+        unsafe_allow_html=True
+    )
     # ================================
     # USER PROFILE
     # ================================
