@@ -1,8 +1,23 @@
 <!DOCTYPE html>
 <html>
 <body>
+<div style="display:flex; align-items:center; gap:10px;
+background:#f0f2f6; padding:10px; border-radius:8px;">
+    <span id="questionLabel" style="font-size:16px;">
+        Question Timer:
+    </span>
+    <div id="timer" style="font-size:24px;
+    font-weight:bold; color:green;">⏱️ 1:30</div>
+</div>
+
 <script>
-    let alreadySent = false;
+    let tabSwitchSent = false;
+    let timerInterval = null;
+    let activeQuestion = null;
+    let timeLeft = 90;
+
+    const timerEl = document.getElementById("timer");
+    const questionLabel = document.getElementById("questionLabel");
 
     function sendToStreamlit(type, data = {}) {
         window.parent.postMessage({
@@ -12,18 +27,106 @@
         }, "*");
     }
 
-    document.addEventListener("visibilitychange", function () {
-        if (document.hidden && !alreadySent) {
-            alreadySent = true;
+    function handleTabSwitch() {
+        if (document.hidden && !tabSwitchSent) {
+            tabSwitchSent = true;
+
             sendToStreamlit("streamlit:setComponentValue", {
                 value: "tab_switched",
                 dataType: "json"
             });
         }
+    }
+
+    document.addEventListener(
+        "visibilitychange",
+        handleTabSwitch
+    );
+
+    function updateTimer() {
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+
+        timerEl.innerHTML = "⏱️ " + mins + ":" +
+            (secs < 10 ? "0" : "") + secs;
+
+        if (timeLeft <= 10) {
+            timerEl.style.color = "red";
+            timerEl.style.fontSize = "28px";
+        } else if (timeLeft <= 30) {
+            timerEl.style.color = "orange";
+        } else {
+            timerEl.style.color = "green";
+        }
+    }
+
+    function startTimer(questionIndex, duration) {
+        if (activeQuestion === questionIndex) {
+            return;
+        }
+
+        activeQuestion = questionIndex;
+
+        if (timerInterval !== null) {
+            clearInterval(timerInterval);
+        }
+
+        timeLeft = duration;
+
+        questionLabel.innerHTML =
+            "Question " + (questionIndex + 1) + " Timer:";
+
+        updateTimer();
+
+        timerInterval = setInterval(function () {
+            timeLeft--;
+
+            updateTimer();
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+
+                timerEl.innerHTML = "⏰ Time Up!";
+                timerEl.style.color = "red";
+
+                sendToStreamlit(
+                    "streamlit:setComponentValue",
+                    {
+                        value: {
+                            event: "time_up",
+                            question_index: questionIndex
+                        },
+                        dataType: "json"
+                    }
+                );
+            }
+        }, 1000);
+    }
+
+    window.addEventListener("message", function (event) {
+        if (
+            event.data &&
+            event.data.type === "streamlit:render"
+        ) {
+            const args = event.data.args || {};
+
+            const questionIndex = args.question_index;
+            const duration = args.duration || 90;
+
+            startTimer(questionIndex, duration);
+        }
     });
 
-    sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
-    sendToStreamlit("streamlit:setFrameHeight", { height: 0 });
+    sendToStreamlit(
+        "streamlit:componentReady",
+        { apiVersion: 1 }
+    );
+
+    sendToStreamlit(
+        "streamlit:setFrameHeight",
+        { height: 60 }
+    );
 </script>
 </body>
 </html>

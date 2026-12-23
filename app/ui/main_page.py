@@ -194,7 +194,7 @@ def main():
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-    # ================================
+        # ================================
     # MOCK INTERVIEW
     # ================================
     elif menu == "🎤 Mock Interview":
@@ -263,14 +263,17 @@ def main():
                 except Exception as e:
                     st.error(f"Error: {e}")
 
-        params = st.query_params
-
         if (
             st.session_state.get('interview_active')
             and st.session_state['mock_questions']
         ):
+            current = st.session_state['current_q']
+            questions = st.session_state['mock_questions']
+
             tab_event = tab_monitor(
-                key=f"tab_monitor_{st.session_state.get('interview_id', 0)}"
+                key=f"tab_monitor_{st.session_state.get('interview_id', 0)}",
+                question_index=current,
+                duration=90
             )
 
             if tab_event == "tab_switched":
@@ -280,95 +283,54 @@ def main():
                 st.error("❌ Interview Cancelled! Tab switching detected!")
                 st.stop()
 
-        if (
-            st.session_state.get('interview_active')
-            and st.session_state['mock_questions']
-        ):
-            current = st.session_state['current_q']
-            questions = st.session_state['mock_questions']
-
             if current < len(questions):
+
                 st.progress(current / len(questions))
+
                 st.info(
                     f"**Question {current+1}/{len(questions)}:** "
                     f"{questions[current]}"
                 )
 
-                question_key = f"timer_{current}"
+                answer = st.text_area(
+                    "Your Answer",
+                    key=f"answer_{current}"
+                )
 
-                st.components.v1.html(f"""
-                    <script>
-                    const parentWindow = window.parent;
-                    let tabSwitchHandled = false;
+                time_up = (
+                    isinstance(tab_event, dict)
+                    and tab_event.get("event") == "time_up"
+                    and tab_event.get("question_index") == current
+                )
 
-                    function handleTabSwitch() {{
-                        if (tabSwitchHandled) return;
+                submit_clicked = st.button("Submit Answer")
 
-                        if (parentWindow.document.hidden) {{
-                            tabSwitchHandled = true;
-                            const url = new URL(parentWindow.location.href);
-                            url.searchParams.set("tab_switched", "true");
-                            parentWindow.location.href = url.toString();
-                        }}
-                    }}
+                if time_up or submit_clicked:
 
-                    parentWindow.document.addEventListener(
-                        "visibilitychange",
-                        handleTabSwitch
-                    );
+                    if not answer.strip():
 
-                    let timeLeft = 90;
-                    let timerInterval = setInterval(function() {{
-                        timeLeft--;
-                        let timerEl = document.getElementById('timer');
-                        if(timerEl) {{
-                            let mins = Math.floor(timeLeft / 60);
-                            let secs = timeLeft % 60;
-                            timerEl.innerHTML = '⏱️ ' + mins + ':' +
-                                (secs < 10 ? '0' : '') + secs;
-                            if (timeLeft <= 10) {{
-                                timerEl.style.color = 'red';
-                                timerEl.style.fontSize = '28px';
-                            }} else if (timeLeft <= 30) {{
-                                timerEl.style.color = 'orange';
-                            }}
-                            if (timeLeft <= 0) {{
-                                clearInterval(timerInterval);
-                                timerEl.innerHTML = '⏰ Time Up!';
-                                timerEl.style.color = 'red';
+                        if time_up:
+                            st.session_state['mock_answers'].append(
+                                "No answer — Time Up!"
+                            )
+                            st.session_state['mock_scores'].append(0)
+                            st.session_state['mock_feedback'].append(
+                                "Time Up! No answer submitted."
+                            )
+                            st.session_state['current_q'] += 1
+                            st.rerun()
 
-                                const url = new URL(parentWindow.location.href);
-                                url.searchParams.set("time_up", "true");
-                                parentWindow.location.href = url.toString();
-                            }}
-                        }}
-                    }}, 1000);
-                    </script>
+                        else:
+                            st.warning(
+                                "⚠️ Please type your answer before submitting!"
+                            )
 
-                    <div style="display:flex; align-items:center;
-                    gap:10px; background:#f0f2f6; padding:10px;
-                    border-radius:8px;">
-                        <span style="font-size:16px;">
-                            Question {current+1} Timer:
-                        </span>
-                        <div id="timer" style="font-size:24px;
-                        font-weight:bold; color:green;">⏱️ 1:30</div>
-                    </div>
-                """, height=60)
-
-                if params.get("time_up") == "true":
-                    st.query_params.clear()
-
-                    timed_answer = st.session_state.get(
-                        f"answer_{current}", ""
-                    )
-
-                    if timed_answer.strip():
+                    else:
                         with st.spinner("Evaluating your answer..."):
                             try:
                                 raw = evaluate_answer(
                                     questions[current],
-                                    timed_answer,
+                                    answer,
                                     st.session_state['mock_qtype']
                                 )
 
@@ -379,7 +341,7 @@ def main():
                                 eval_result = json.loads(clean)
 
                                 st.session_state['mock_answers'].append(
-                                    timed_answer
+                                    answer
                                 )
                                 st.session_state['mock_scores'].append(
                                     eval_result['score']
@@ -391,51 +353,6 @@ def main():
                                     )
                                 )
 
-                            except Exception as e:
-                                st.error(f"Error: {e}")
-                                st.stop()
-
-                    else:
-                        st.session_state['mock_answers'].append(
-                            "No answer — Time Up!"
-                        )
-                        st.session_state['mock_scores'].append(0)
-                        st.session_state['mock_feedback'].append(
-                            "Time Up! No answer submitted."
-                        )
-
-                    st.session_state['current_q'] += 1
-                    st.rerun()
-
-                answer = st.text_area(
-                    "Your Answer", key=f"answer_{current}"
-                )
-
-                if st.button("Submit Answer"):
-                    if not answer.strip():
-                        st.warning("⚠️ Please type your answer before submitting!")
-                    else:
-                        with st.spinner("Evaluating your answer..."):
-                            try:
-                                raw = evaluate_answer(
-                                    questions[current],
-                                    answer,
-                                    st.session_state['mock_qtype']
-                                )
-                                clean = raw.replace("```json", "").replace(
-                                    "```", ""
-                                ).strip()
-                                eval_result = json.loads(clean)
-
-                                st.session_state['mock_answers'].append(answer)
-                                st.session_state['mock_scores'].append(
-                                    eval_result['score']
-                                )
-                                st.session_state['mock_feedback'].append(
-                                    eval_result.get(
-                                        'feedback', 'No feedback available.'
-                                    )
-                                )
                                 st.session_state['current_q'] += 1
                                 st.rerun()
 
@@ -450,6 +367,7 @@ def main():
                     avg = sum(st.session_state['mock_scores']) / len(
                         st.session_state['mock_scores']
                     )
+
                     st.metric("Average Score", f"{avg:.1f}/10")
 
                     st.session_state['final_scores'] = (
@@ -478,6 +396,7 @@ def main():
                                 question,
                                 st.session_state['mock_qtype']
                             )
+
                             save_answer(
                                 question_id,
                                 st.session_state['mock_answers'][i],
@@ -485,7 +404,9 @@ def main():
                                 st.session_state['mock_feedback'][i]
                             )
 
-                        st.success("✅ Interview saved to Progress Tracking!")
+                        st.success(
+                            "✅ Interview saved to Progress Tracking!"
+                        )
 
                     except Exception as e:
                         st.error(f"Database save error: {e}")
@@ -514,7 +435,7 @@ def main():
                         st.session_state['final_scores'][i]
                     )
                     st.write("Feedback:", feedback)
-
+                    
     # ================================
     # PERFORMANCE DASHBOARD
     # ================================
