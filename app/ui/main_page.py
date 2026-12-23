@@ -290,6 +290,45 @@ def main():
     [data-testid="stSidebar"] [data-testid="stAlert"] p,
     [data-testid="stSidebar"] [data-testid="stAlert"] span { color: #e8fff7 !important; }
 
+    /* FIX STREAMLIT ALERTS + SIDEBAR INPUT CONTRAST */
+    .stApp [data-testid="stAlert"],
+    .stApp [data-testid="stAlert"] *,
+    .stApp [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p,
+    .stApp [data-testid="stAlert"] [data-testid="stMarkdownContainer"] span {
+        color: #f8fafc !important;
+        -webkit-text-fill-color: #f8fafc !important;
+        opacity: 1 !important;
+    }
+    .stApp [data-testid="stAlert"] {
+        background: #172d46 !important;
+        border: 1px solid #3b82a0 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stAlert"],
+    [data-testid="stSidebar"] [data-testid="stAlert"] * {
+        color: #eafff8 !important;
+        -webkit-text-fill-color: #eafff8 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stTextInput"] input,
+    [data-testid="stSidebar"] [data-baseweb="input"] input {
+        background-color: #17263a !important;
+        color: #ffffff !important;
+        -webkit-text-fill-color: #ffffff !important;
+        caret-color: #20c7b5 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] input::placeholder {
+        color: #afc1d6 !important;
+        -webkit-text-fill-color: #afc1d6 !important;
+        opacity: 1 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] *,
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+        color: #e7eef8 !important;
+        -webkit-text-fill-color: #e7eef8 !important;
+        opacity: 1 !important;
+    }
+
     @media (max-width: 900px) {
         .stApp .hero-card { padding: 29px 26px; }
         .stApp .feature-card { min-height: 160px; }
