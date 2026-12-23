@@ -2,6 +2,7 @@
 import streamlit as st
 import json
 import re
+import html
 from app.ui.tab_monitor import tab_monitor
 from app.database.db_setup import create_tables
 from app.repositories.interview_repository import (
@@ -17,14 +18,135 @@ from app.services.ai_service import (
 
 
 def main():
-    create_tables()
     st.set_page_config(
         page_title="AI Interview Assistant",
         page_icon="🎯",
         layout="wide"
     )
+    create_tables()
+
+    st.markdown("""
+    <style>
+    .stApp {
+        background: linear-gradient(135deg, #0b1220 0%, #101b2d 55%, #111827 100%);
+    }
+    [data-testid="stSidebar"] {
+        background: #0a1020;
+        border-right: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    [data-testid="stSidebar"] * {
+        color: #e5e7eb;
+    }
+    .hero-card {
+        padding: 30px 32px;
+        border-radius: 22px;
+        background: linear-gradient(115deg, #172554 0%, #1e3a8a 48%, #0f766e 100%);
+        border: 1px solid rgba(255,255,255,0.15);
+        margin: 8px 0 24px 0;
+        box-shadow: 0 14px 35px rgba(0,0,0,0.20);
+    }
+    .hero-kicker {
+        color: #bfdbfe;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+    .hero-title {
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 0 0 10px 0;
+    }
+    .hero-copy {
+        color: #dbeafe;
+        font-size: 15px;
+        margin: 0;
+    }
+    .stat-card {
+        background: rgba(30, 41, 59, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.20);
+        border-radius: 16px;
+        padding: 19px 20px;
+        min-height: 112px;
+    }
+    .stat-label {
+        color: #a5b4fc;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .stat-value {
+        color: #f8fafc;
+        font-size: 27px;
+        font-weight: 800;
+        margin-top: 8px;
+    }
+    .stat-note {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 2px;
+    }
+    .section-heading {
+        color: #f8fafc;
+        font-size: 21px;
+        font-weight: 750;
+        margin: 25px 0 12px 0;
+    }
+    .feature-card {
+        background: rgba(30, 41, 59, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.20);
+        border-radius: 17px;
+        padding: 20px;
+        min-height: 158px;
+        margin-bottom: 14px;
+    }
+    .feature-icon {
+        font-size: 25px;
+        margin-bottom: 9px;
+    }
+    .feature-title {
+        color: #f8fafc;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+    .feature-copy {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .tip-card {
+        background: rgba(15, 118, 110, 0.14);
+        border: 1px solid rgba(45, 212, 191, 0.30);
+        border-radius: 16px;
+        padding: 18px 20px;
+        color: #ccfbf1;
+        margin-top: 8px;
+    }
+    div[data-testid="stMetric"] {
+        background: rgba(30, 41, 59, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        padding: 13px 15px;
+        border-radius: 14px;
+    }
+    .stButton > button {
+        border-radius: 10px;
+        font-weight: 650;
+        min-height: 42px;
+    }
+    @media (max-width: 700px) {
+        .hero-card { padding: 23px 20px; }
+        .hero-title { font-size: 25px; }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
     st.title("🎯 AI Interview Preparation Assistant")
-    st.markdown("Prepare for your dream job with AI-powered mock interviews!")
+    st.caption("Your personal workspace for interview practice, preparation and progress.")
 
     st.sidebar.markdown("---")
     search_name = st.sidebar.text_input("🔍 Enter Your Name to Load Profile")
@@ -59,6 +181,7 @@ def main():
 
     st.sidebar.markdown("---")
     menu = st.sidebar.selectbox("Select Feature", [
+        "🏠 Home Dashboard",
         "👤 User Profile",
         "💻 Technical Questions",
         "🤝 HR Questions",
@@ -70,9 +193,113 @@ def main():
     ])
 
     # ================================
+    # HOME DASHBOARD
+    # ================================
+    if menu == "🏠 Home Dashboard":
+        user_name = st.session_state.get("user_name", "")
+        display_name = html.escape(user_name) if user_name else "there"
+        role_label = html.escape(str(st.session_state.get("target_role", "Not set")))
+
+        st.markdown(f"""
+        <div class="hero-card">
+            <div class="hero-kicker">AI-powered interview workspace</div>
+            <div class="hero-title">Welcome back, {display_name} 👋</div>
+            <p class="hero-copy">
+                Build confidence, strengthen your skills and get interview-ready
+                with structured practice and AI feedback.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        stat1, stat2, stat3, stat4 = st.columns(4)
+        with stat1:
+            st.markdown("""
+            <div class="stat-card">
+                <div class="stat-label">Learning modules</div>
+                <div class="stat-value">08</div>
+                <div class="stat-note">All tools in one workspace</div>
+            </div>
+            """, unsafe_allow_html=True)
+        with stat2:
+            st.markdown("""
+            <div class="stat-card">
+                <div class="stat-label">Interview types</div>
+                <div class="stat-value">04</div>
+                <div class="stat-note">Technical, HR, Coding and Mock</div>
+            </div>
+            """, unsafe_allow_html=True)
+        with stat3:
+            st.markdown("""
+            <div class="stat-card">
+                <div class="stat-label">Practice mode</div>
+                <div class="stat-value">24/7</div>
+                <div class="stat-note">Learn at your own pace</div>
+            </div>
+            """, unsafe_allow_html=True)
+        with stat4:
+            st.markdown(f"""
+            <div class="stat-card">
+                <div class="stat-label">Target role</div>
+                <div class="stat-value" style="font-size:20px;">{role_label}</div>
+                <div class="stat-note">Your preparation goal</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown('<div class="section-heading">Choose your preparation path</div>',
+                    unsafe_allow_html=True)
+
+        feature_rows = [
+            [
+                ("💻", "Technical Questions",
+                 "Generate role-based technical questions and review sample answers."),
+                ("🤝", "HR Questions",
+                 "Prepare for common HR rounds with structured sample answers."),
+                ("👨‍💻", "Coding Questions",
+                 "Practise coding problems across different difficulty levels."),
+                ("🎤", "Mock Interview",
+                 "Experience a timed interview with AI evaluation and feedback.")
+            ],
+            [
+                ("📚", "Practice Mode",
+                 "Learn topic by topic with five questions, explanations and scoring."),
+                ("📊", "Performance Dashboard",
+                 "Review your latest mock interview score and identify strengths."),
+                ("📈", "Progress Tracking",
+                 "Track completed mock interviews and review previous results."),
+                ("👤", "User Profile",
+                 "Create or load your profile and keep your target role and skills.")
+            ]
+        ]
+
+        for row_items in feature_rows:
+            cols = st.columns(4)
+            for col, item in zip(cols, row_items):
+                icon, title, description = item
+                with col:
+                    st.markdown(f"""
+                    <div class="feature-card">
+                        <div class="feature-icon">{icon}</div>
+                        <div class="feature-title">{title}</div>
+                        <div class="feature-copy">{description}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+        st.markdown("""
+        <div class="tip-card">
+            <strong>Recommended workflow</strong><br>
+            Start by creating or loading your profile, practise individual topics,
+            then take a Mock Interview and review your progress.
+            Use the <strong>Select Feature</strong> menu in the sidebar to open any module.
+        </div>
+        """, unsafe_allow_html=True)
+
+        if not user_name:
+            st.info("Create or load your profile from the sidebar to personalise your dashboard.")
+
+    # ================================
     # USER PROFILE
     # ================================
-    if menu == "👤 User Profile":
+    elif menu == "👤 User Profile":
         st.subheader("👤 Create Your Profile")
         name = st.text_input("Your Name")
 
