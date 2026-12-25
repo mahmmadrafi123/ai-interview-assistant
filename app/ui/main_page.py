@@ -600,9 +600,14 @@ def main():
                 opacity: 1 !important;
             }
 
-            /* Streamlit info, success, warning and error messages. */
-            [data-testid="stMain"] [data-testid="stAlert"],
-            [data-testid="stMain"] [data-testid="stAlert"] *:not(svg):not(path) {
+            /* Streamlit alerts: dark background and readable text. */
+            [data-testid="stMain"] [data-testid="stAlert"] {
+                background-color: #173653 !important;
+                border: 1px solid #4F8CFF !important;
+            }
+
+            [data-testid="stMain"] [data-testid="stAlert"] * {
+                background-color: transparent !important;
                 color: #FFFFFF !important;
                 -webkit-text-fill-color: #FFFFFF !important;
                 opacity: 1 !important;
