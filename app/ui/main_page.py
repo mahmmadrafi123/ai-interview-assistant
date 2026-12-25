@@ -491,6 +491,82 @@ def main():
             }
             .stApp .hero-title { font-size: 26px; }
         }
+        /* ================================
+   FIX 1: TEXT INPUT VISIBILITY
+================================ */
+
+.stTextInput input,
+.stTextArea textarea,
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+    color: #ffffff !important;
+    background-color: #172554 !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
+}
+
+.stTextInput label,
+.stTextArea label {
+    color: #ffffff !important;
+}
+
+
+/* ================================
+   FIX 2: CHART BACKGROUND & AXIS
+================================ */
+
+.stVegaLiteChart,
+.stArrowVegaLiteChart,
+.vega-embed {
+    background-color: #0b1730 !important;
+}
+
+.vega-embed svg text {
+    fill: #ffffff !important;
+}
+
+.js-plotly-plot .plotly .bg {
+    fill: #0b1730 !important;
+}
+
+.js-plotly-plot .plotly text {
+    fill: #ffffff !important;
+}
+
+.js-plotly-plot .plotly .gridlayer path {
+    stroke: #334155 !important;
+}
+
+
+/* ================================
+   FIX 3: MOCK INTERVIEW SCORES
+================================ */
+
+.stMetricValue,
+.stMetricLabel {
+    color: #ffffff !important;
+}
+
+.stMarkdown strong,
+.stMarkdown b {
+    color: #ffffff !important;
+}
+
+
+/* ================================
+   FIX 4: SCORE & HISTORY VISIBILITY
+================================ */
+
+[data-testid="stMetricValue"],
+[data-testid="stMetricLabel"] {
+    color: #ffffff !important;
+}
+
+.stMarkdown p,
+.stMarkdown span {
+    color: #e2e8f0;
+}
+
         </style>
         """,
         unsafe_allow_html=True,
