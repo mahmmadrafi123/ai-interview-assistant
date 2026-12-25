@@ -562,7 +562,7 @@ def main():
         ],
     )
 
-    # Text visibility override is deliberately limited to these four sections.
+    # Strong text-visibility override, limited to the four requested sections.
     if menu in [
         "📚 Practice Mode",
         "🎤 Mock Interview",
@@ -572,59 +572,79 @@ def main():
         st.markdown(
             """
             <style>
-            .stApp [data-testid="stMarkdownContainer"] p,
-            .stApp [data-testid="stMarkdownContainer"] li,
-            .stApp [data-testid="stMarkdownContainer"] span,
-            .stApp [data-testid="stText"],
-            .stApp [data-testid="stCaptionContainer"] p {
+            /* Markdown output: questions, answers, explanations and generated text. */
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"],
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] *:not(svg):not(path),
+            [data-testid="stMain"] [data-testid="stText"],
+            [data-testid="stMain"] [data-testid="stText"] *,
+            [data-testid="stMain"] [data-testid="stCaptionContainer"],
+            [data-testid="stMain"] [data-testid="stCaptionContainer"] *,
+            [data-testid="stMain"] [data-testid="stWidgetLabel"],
+            [data-testid="stMain"] [data-testid="stWidgetLabel"] *,
+            [data-testid="stMain"] label,
+            [data-testid="stMain"] label * {
                 color: #E8F0FA !important;
                 -webkit-text-fill-color: #E8F0FA !important;
                 opacity: 1 !important;
             }
 
-            .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-            .stApp [data-testid="stMarkdownContainer"] strong {
-                color: #FFFFFF !important;
-                -webkit-text-fill-color: #FFFFFF !important;
-            }
-
-            .stApp [data-testid="stWidgetLabel"] *,
-            .stApp label {
-                color: #E8F0FA !important;
-                -webkit-text-fill-color: #E8F0FA !important;
-                opacity: 1 !important;
-            }
-
-            .stApp [data-testid="stAlert"] p,
-            .stApp [data-testid="stAlert"] span,
-            .stApp [data-testid="stAlert"] div {
+            /* Titles and emphasized text. */
+            [data-testid="stMain"] h1,
+            [data-testid="stMain"] h2,
+            [data-testid="stMain"] h3,
+            [data-testid="stMain"] h4,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] strong,
+            [data-testid="stMain"] [data-testid="stMarkdownContainer"] b {
                 color: #FFFFFF !important;
                 -webkit-text-fill-color: #FFFFFF !important;
                 opacity: 1 !important;
             }
 
-            .stApp [data-testid="stExpander"] summary,
-            .stApp [data-testid="stExpander"] summary p,
-            .stApp [data-testid="stExpander"] [data-testid="stMarkdownContainer"] p,
-            .stApp [data-testid="stExpander"] [data-testid="stMarkdownContainer"] li {
-                color: #E8F0FA !important;
-                -webkit-text-fill-color: #E8F0FA !important;
-            }
-
-            .stApp [data-testid="stMetricLabel"] *,
-            .stApp [data-testid="stMetricValue"] *,
-            .stApp [data-testid="stMetricDelta"] * {
+            /* Streamlit info, success, warning and error messages. */
+            [data-testid="stMain"] [data-testid="stAlert"],
+            [data-testid="stMain"] [data-testid="stAlert"] *:not(svg):not(path) {
+                color: #FFFFFF !important;
+                -webkit-text-fill-color: #FFFFFF !important;
                 opacity: 1 !important;
             }
 
-            .stApp [data-testid="stMetricLabel"] {
+            /* Expanders and their complete contents. */
+            [data-testid="stMain"] [data-testid="stExpander"] summary,
+            [data-testid="stMain"] [data-testid="stExpander"] summary *,
+            [data-testid="stMain"] [data-testid="stExpander"] [data-testid="stMarkdownContainer"],
+            [data-testid="stMain"] [data-testid="stExpander"] [data-testid="stMarkdownContainer"] *:not(svg):not(path) {
+                color: #E8F0FA !important;
+                -webkit-text-fill-color: #E8F0FA !important;
+                opacity: 1 !important;
+            }
+
+            /* Score cards and chart labels. */
+            [data-testid="stMain"] [data-testid="stMetricLabel"],
+            [data-testid="stMain"] [data-testid="stMetricLabel"] *,
+            [data-testid="stMain"] [data-testid="stMetricDelta"],
+            [data-testid="stMain"] [data-testid="stMetricDelta"] * {
                 color: #D5E2F1 !important;
                 -webkit-text-fill-color: #D5E2F1 !important;
+                opacity: 1 !important;
             }
 
-            .stApp [data-testid="stMetricValue"] {
+            [data-testid="stMain"] [data-testid="stMetricValue"],
+            [data-testid="stMain"] [data-testid="stMetricValue"] * {
                 color: #FFFFFF !important;
                 -webkit-text-fill-color: #FFFFFF !important;
+                opacity: 1 !important;
+            }
+
+            [data-testid="stMain"] [data-testid="stButton"] button,
+            [data-testid="stMain"] [data-testid="stButton"] button * {
+                color: #FFFFFF !important;
+                -webkit-text-fill-color: #FFFFFF !important;
+                opacity: 1 !important;
+            }
+
+            [data-testid="stMain"] svg text {
+                fill: #E8F0FA !important;
+                opacity: 1 !important;
             }
             </style>
             """,
@@ -1124,12 +1144,21 @@ def main():
             st.session_state.get("interview_active", False)
             and st.session_state.get("mock_questions")
         ):
-            current = st.session_state["current_q"]
-            questions = st.session_state["mock_questions"]
+            # Enforce a hard five-question limit, including stale session state.
+            questions = list(st.session_state["mock_questions"][:5])
+            st.session_state["mock_questions"] = questions
 
-            # The timer/component is rendered only for Questions 1 to 5.
-            # When current reaches 5, execution goes to the completion branch below.
-            if current < len(questions):
+            # Keep any leftover state from an older run within the same five-question limit.
+            st.session_state["mock_answers"] = st.session_state["mock_answers"][:5]
+            st.session_state["mock_scores"] = st.session_state["mock_scores"][:5]
+            st.session_state["mock_feedback"] = st.session_state["mock_feedback"][:5]
+
+            current = min(max(int(st.session_state["current_q"]), 0), 5)
+            st.session_state["current_q"] = current
+
+            # The timer is rendered only while Questions 1 through 5 are active.
+            # At question index 5, the completion branch runs and no timer is created.
+            if current < 5 and current < len(questions):
                 tab_event = tab_monitor(
                     key=f"tab_monitor_{st.session_state.get('interview_id', 0)}",
                     question_index=current,
@@ -1150,9 +1179,9 @@ def main():
                     )
                     st.stop()
 
-                st.progress(current / len(questions))
+                st.progress(current / 5)
                 st.info(
-                    f"**Question {current + 1}/{len(questions)}:** "
+                    f"**Question {current + 1}/5:** "
                     f"{questions[current]}"
                 )
 
