@@ -492,41 +492,65 @@ def main():
             .stApp .hero-title { font-size: 26px; }
         }
         
-        /* ===== DARK THEME VISIBILITY FIX ===== */
+        /* ===== INTERVIEW APP VISIBILITY FIX ===== */
 
-/* Progress Tracking - Chart background */
-[data-testid="stVegaLiteChart"] .background,
-.vega-embed .background {
-    fill: #0b1730 !important;
+/* Name input: dark text on light background */
+[data-testid="stSidebar"] input {
+    background-color: #e2e8f0 !important;
+    color: #0b1220 !important;
+    -webkit-text-fill-color: #0b1220 !important;
+    caret-color: #0b1220 !important;
 }
 
-[data-testid="stVegaLiteChart"] svg text,
-.vega-embed svg text {
+[data-testid="stSidebar"] input:-webkit-autofill {
+    -webkit-text-fill-color: #0b1220 !important;
+}
+
+/* Mock Interview and history expanders */
+[data-testid="stExpander"] details summary {
+    background-color: #17263d !important;
+    color: #ffffff !important;
+}
+
+[data-testid="stExpander"] details summary p,
+[data-testid="stExpander"] details summary span {
+    color: #ffffff !important;
+}
+
+/* Score values rendered as inline code */
+[data-testid="stMarkdownContainer"] code {
+    background-color: #0b1220 !important;
+    color: #20c7b5 !important;
+    border: 1px solid #20c7b5 !important;
+}
+
+/* Progress Tracking chart */
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"] {
+    background-color: #0b1220 !important;
+}
+
+.vega-embed,
+.vega-embed > svg {
+    background-color: #0b1220 !important;
+}
+
+.vega-embed .background {
+    fill: #0b1220 !important;
+}
+
+.vega-embed text {
     fill: #ffffff !important;
 }
 
-/* Progress and Mock Interview - Scores */
+.vega-embed .role-axis-grid line {
+    stroke: #334155 !important;
+}
+
+/* General metric visibility */
 [data-testid="stMetricValue"],
 [data-testid="stMetricLabel"] {
     color: #ffffff !important;
-}
-
-[data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] strong,
-[data-testid="stMarkdownContainer"] span {
-    color: #ffffff !important;
-}
-
-/* Interviewer Name - Displayed text */
-[data-testid="stMarkdownContainer"] {
-    color: #ffffff !important;
-}
-
-/* Name input */
-.stTextInput input {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    background-color: #172554 !important;
 }
 
 
