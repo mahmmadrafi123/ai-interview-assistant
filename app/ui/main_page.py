@@ -491,81 +491,44 @@ def main():
             }
             .stApp .hero-title { font-size: 26px; }
         }
-        /* ================================
-   FIX 1: TEXT INPUT VISIBILITY
-================================ */
+        
+        /* ===== DARK THEME VISIBILITY FIX ===== */
 
-.stTextInput input,
-.stTextArea textarea,
-.stTextInput input:focus,
-.stTextArea textarea:focus {
-    color: #ffffff !important;
-    background-color: #172554 !important;
-    -webkit-text-fill-color: #ffffff !important;
-    caret-color: #ffffff !important;
+/* Progress Tracking - Chart background */
+[data-testid="stVegaLiteChart"] .background,
+.vega-embed .background {
+    fill: #0b1730 !important;
 }
 
-.stTextInput label,
-.stTextArea label {
-    color: #ffffff !important;
-}
-
-
-/* ================================
-   FIX 2: CHART BACKGROUND & AXIS
-================================ */
-
-.stVegaLiteChart,
-.stArrowVegaLiteChart,
-.vega-embed {
-    background-color: #0b1730 !important;
-}
-
+[data-testid="stVegaLiteChart"] svg text,
 .vega-embed svg text {
     fill: #ffffff !important;
 }
 
-.js-plotly-plot .plotly .bg {
-    fill: #0b1730 !important;
-}
-
-.js-plotly-plot .plotly text {
-    fill: #ffffff !important;
-}
-
-.js-plotly-plot .plotly .gridlayer path {
-    stroke: #334155 !important;
-}
-
-
-/* ================================
-   FIX 3: MOCK INTERVIEW SCORES
-================================ */
-
-.stMetricValue,
-.stMetricLabel {
-    color: #ffffff !important;
-}
-
-.stMarkdown strong,
-.stMarkdown b {
-    color: #ffffff !important;
-}
-
-
-/* ================================
-   FIX 4: SCORE & HISTORY VISIBILITY
-================================ */
-
+/* Progress and Mock Interview - Scores */
 [data-testid="stMetricValue"],
 [data-testid="stMetricLabel"] {
     color: #ffffff !important;
 }
 
-.stMarkdown p,
-.stMarkdown span {
-    color: #e2e8f0;
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] strong,
+[data-testid="stMarkdownContainer"] span {
+    color: #ffffff !important;
 }
+
+/* Interviewer Name - Displayed text */
+[data-testid="stMarkdownContainer"] {
+    color: #ffffff !important;
+}
+
+/* Name input */
+.stTextInput input {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background-color: #172554 !important;
+}
+
 
         </style>
         """,
